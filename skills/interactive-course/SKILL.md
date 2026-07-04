@@ -46,7 +46,7 @@ interactive-course/                ← this skill, self-contained
 │       ├── course.css             ← per-course overrides (usually empty)
 │       └── content/
 │           ├── 00-intro.js
-│           ├── 01-…js
+│           ├── 01-sample-chapter.js
 │           └── 99-where-to-go.js
 ```
 
@@ -135,7 +135,17 @@ If the user says *"just build it, I trust you"* or similar at the assessment sta
 7. **Write the mandatory closing chapter** as `99-where-to-go.js` — see "Closing Chapter" section.
 8. **Translate UI strings** — if `config.lang` is not yet supported in `shared/strings/`, copy `en.js` to `shared/strings/<lang>.js` and translate the values.
 9. **Register the course in the project's root `index.html`** (only if the project has one) — see "Catalog Registration".
-10. **Verify locally** — run `python3 -m http.server` (or `npx serve`) from the project root and open `http://localhost:8000/courses/<slug>/`. ES modules will not work over `file://`.
+10. **Validate the work with a separate subagent (required)** — see "Validation by a Subagent" below. Never ship chapters that only the author has checked.
+11. **Verify locally** — run `python3 -m http.server` (or `npx serve`) from the project root and open `http://localhost:8000/courses/<slug>/`. ES modules will not work over `file://`.
+
+## Validation by a Subagent (Required)
+
+Whatever produced the chapters — you directly, or writer subagents — a **separate validator subagent must always review the finished work before it is considered done.** The author never signs off on their own output; a fresh agent with no attachment to the text catches what the writer's eye skips. This is mandatory, not optional, and applies even for a single-chapter edit or a small fix.
+
+- **Spawn a dedicated validator** (the `Agent` tool) whose only job is to audit, not to write. Give it the relevant contract (this SKILL.md's rules, plus any course-specific brief) and the exact files to check.
+- **The validator must verify, at minimum:** every file is valid (`node --check` on each `course.config.js`/chapter file); every block uses a known `type` with its required fields; each chapter has the mandatory pieces (analogy/explanation opener, ≥1 diagram/example, a quiz with 3–5 questions each having an `explanation`, 3 takeaways); the closing chapter has its required block sequence; **quiz `correct` answers vary in position** (not nearly all the same index — see Quizzes); all SVGs have a `label` that matches what the SVG actually draws, theme tokens **that exist in `shared/css/tokens.css`** (a `var(--whatever)` that isn't defined falls back to black and breaks light theme), and WCAG AA contrast; cross-links (`#id` and `../slug/`) resolve; technical content uses current, non-deprecated names and APIs and **volatile facts (product names, pricing, free tiers, versions, editions, dates) were verified against a current source, not assumed** — see "Factual Freshness & Anti-Obsolescence"; the structural mirrors (intro plan, closing roadmap, catalog card metadata) agree with the actual chapter list — see "Maintaining an Existing Course"; and — for multilingual courses — every `.en`/`.fr`/… pair is structurally identical (same blocks in the same order, same quiz count, **identical `correct` indices and option ordering**).
+- **The validator should FIX small issues directly** and **report anything it cannot safely fix** (exact file + problem) so the orchestrator can address it. Do not mark the course done until the validator's report is clean.
+- **Scale the validation to the work:** for a large or multi-agent course, validate in waves (one validator pass per batch of chapters) plus a final whole-course consistency pass; for a small change, one focused validator pass is enough. When in doubt, prefer an automated, scriptable check (e.g. load `course.config.js` in Node and assert structure) over eyeballing.
 
 ## Schemas
 
@@ -176,6 +186,37 @@ chapters: [
 
 Groups are pure UI grouping — they don't affect prev/next nav, scroll-spy, progress, or chapter ids. Use them when the course has 12+ chapters and a clear hierarchical structure helps readers; skip them for short courses.
 
+**Bilingual / multilingual courses (function-form config).** Larger zero-to-expert courses can ship in **multiple languages from one folder**. Instead of the static object above, `course.config.js` default-exports an **async function of `lang`** that loads the right-language content files and returns localized metadata:
+
+```js
+import { makeChapterLoader } from '../../shared/js/course-loader.js';
+
+const GROUP_LABELS = {
+  foundations: { en: 'Foundations & Bridge', fr: 'Fondations & passerelle' },
+  // …one entry per group, per language
+};
+
+export default async function (lang) {
+  const load = makeChapterLoader(import.meta.url, lang); // imports content/<name>.<lang>.js, falls back to the other lang
+  const t = (k) => GROUP_LABELS[k][lang] || GROUP_LABELS[k].en;
+  const [intro, ch1, /* … */ closing] = await Promise.all([
+    load('00-intro'), load('01-…'), /* … */ load('99-where-to-go'),
+  ]);
+  return {
+    slug: 'my-course',
+    title:    { en: '…', fr: '…' },              // localized object, not a string
+    duration: { en: '~12 hours', fr: '~12 heures' },
+    theme: { accent: '#10b981', secondary: '#22d3ee' },
+    chapters: [ intro, { group: t('foundations'), icon: '🧭', chapters: [ch1 /* … */] }, closing ],
+  };
+}
+```
+
+- **One content file per language per chapter:** `content/NN-slug.en.js` and `content/NN-slug.fr.js`, each `export default { id, eyebrow, title, intro, blocks }`. The `id` is identical across languages; `title`, `intro`, `eyebrow`, and all prose are translated — **translate the layer-name `eyebrow` too** (Foundations→Fondations, Core Mechanics→Mécanique de base, Idioms & Best Practices→Idiomes & bonnes pratiques, Expert Patterns→Patterns experts, Closing chapter→Chapitre de clôture).
+- **Structural parity is mandatory:** every `.en`/`.fr` pair must be **block-for-block identical** — same block types in the same order, same number of quiz questions, and **identical `correct` indices AND identical option ordering** (the option at index `i` must mean the same thing in both languages). Translate text only; never add, drop, or reorder blocks or options in just one language. Code blocks are identical except for translated comments.
+- The loader falls back to the other language when a file is missing, so a half-translated course silently shows English — **never create a `.fr` that is just the English strings or placeholder text.**
+- **Verify parity with an automated check, not by eye.** Load every `.en`/`.fr` pair in Node and assert equal block-type sequences and equal quiz `correct` arrays; also tally the global distribution of `correct` indices (it should be spread, not ~60% on one option). This is the reliable way to catch drift across a 20+ chapter bilingual course — make it part of the subagent validation pass.
+
 ### Chapter
 
 ```js
@@ -207,12 +248,13 @@ Use these exact `type` strings. The renderer is registered in `shared/js/rendere
 | `resources`         | `groups: [{title, items: [{href, label, note?}]}]`    | External links grouped by category               |
 | `advanced-topics`   | `items: [{title, what, why?}]`                        | Closing chapter — topics not covered             |
 | `next-projects`     | `items: [{title, description?, difficulty, reinforces?}]`, `difficulty: 'easy'\|'intermediate'\|'challenging'` | Closing chapter — practice ideas |
+| `prerequisites`     | `items: string[]` *or* `html` *or* `text`; optional `label` | A "🎒 Prerequisites" note at the top of a chapter |
 
 The `_template` course exercises every block type — read it.
 
 **HTML strings:** fields ending in `html` accept trusted HTML. Keep markup minimal — most cases need only `<p>`, `<strong>`, `<em>`, `<code>`, lists, and the occasional `<a>`. Don't embed full block UIs inside `html` — use the proper block type instead.
 
-**Inline SVGs:** include `viewBox` for responsiveness. The `svg` renderer adds `role="img"` automatically; pass a `label` so it gets `aria-label`. Maintain WCAG AA contrast and never use white-on-green or red-on-green text. **For visual style — colored boxes, arrows, swimlanes, onion layers, roadmaps — read [`references/svg-diagrams.md`](references/svg-diagrams.md) before authoring a diagram.** Default to coloring boxes with theme tokens (`var(--accent)`, `var(--secondary)`, `var(--success)`, `var(--warning)`, `var(--danger)`, `var(--pink)`) rather than `currentColor` — token colors switch with the theme automatically and look polished; pure `currentColor` reads as a flat wireframe.
+**Inline SVGs:** include `viewBox` for responsiveness. The `svg` renderer adds `role="img"` automatically; pass a `label` so it gets `aria-label`. Maintain WCAG AA contrast and never use white-on-green or red-on-green text. **For visual style — colored boxes, arrows, swimlanes, onion layers, roadmaps — read [`references/svg-diagrams.md`](references/svg-diagrams.md) before authoring a diagram.** Default to coloring boxes with theme tokens (`var(--accent)`, `var(--secondary)`, `var(--success)`, `var(--warning)`, `var(--danger)`, `var(--pink)`) rather than `currentColor` — token colors switch with the theme automatically and look polished; pure `currentColor` reads as a flat wireframe. **Only use CSS variables that actually exist in `shared/css/tokens.css`** (check before using anything beyond the six above — e.g. background fills are `var(--bg-card)` / `var(--bg-hover)`; there is no `--bg-subtle`). An undefined variable silently falls back to black and breaks the light theme.
 
 ## Course Design Principles
 
@@ -238,6 +280,15 @@ Order chapters as a deliberate climb through four layers. Every course must cove
 
 Set each chapter's `eyebrow:` field to its layer name ("Foundations", "Core Mechanics", "Idioms & Best Practices", "Expert Patterns") so the sidebar telegraphs the progression. For 12+ chapter courses, prefer the chapter-groups form in `course.config.js` with one group per layer.
 
+### The "Bridge from a Known Stack" Archetype (zero-to-expert for working practitioners)
+A high-value, repeatable shape of the zero-to-expert path: the reader is **already proficient in an analogous stack** and wants to become expert in a new one — a Laravel/PHP dev learning Django or NestJS, a React dev learning Vue, a Postgres dev learning Mongo. Don't treat them as raw beginners, but don't assume they know the new language either. The method:
+
+- **Assume zero on the new *language and runtime*, and teach it from the one they already know.** When the target framework runs on a language the reader lacks (Django→Python, NestJS→TypeScript/Node), the Foundations layer includes 1–2 chapters that teach *that language, bridged from theirs* — Python-from-PHP, TS-from-PHP — mapping each construct (`$arr` → `list`/`dict`, `$this` → `self`, `try/catch` → `try/except`). **Never list the new language as a prerequisite** — teaching it from the familiar one is the whole point.
+- **Open with a master mapping table** in the intro chapter: three columns — *"In {known} you reach for…" / "…in {new} it becomes" / "Chapter"* — covering the concepts the course will rebuild. Then **every chapter opens by pointing at one row**: "you know the left column; here is the right." Transfer of existing expertise becomes the engine of the course, and almost nothing feels conceptually new — only the spelling changes.
+- **One running project that gains exactly one real layer per chapter.** Not disconnected snippets — a single app the reader would recognise from their day job (a task API, a blog API) that accretes auth → persistence → events → queues → real-time → cache → tests → deploy. By the closing chapter it is production-grade and explicitly "not a toy."
+- **Pull the senior 20% into the main flow, not the appendix.** Apply the vital-few test as: *"does this separate someone who built a tutorial from someone who shipped to real users?"* If yes, it is a chapter — events/signals, background jobs/queues, real-time, caching, API versioning, request lifecycle, testing, and deployment belong in the climb. The closing chapter's "advanced topics" is then reserved for genuinely specialised tools you reach for only when a specific need appears (GraphQL, multi-tenancy, observability, alternative transports).
+- **Groups map to the build; eyebrows map to the four layers.** The sidebar groups read as the stages of building the project (e.g. Foundations & Bridge → The Core → Auth → Async & Real-Time → Production), while each chapter's `eyebrow` stays one of the four progression layers.
+
 ### Best Practices & Idioms Chapter (Required for technical subjects)
 When the subject is a **programming language, framework, library, CLI tool, or developer-facing platform**, the course MUST include at least one chapter dedicated to idiomatic usage and best practices — typically the last chapter of the "Idioms & Best Practices" layer. It is not enough to sprinkle "good practice" notes across chapters; the learner needs a focused chapter that says *"here is how a senior person uses this thing"*.
 
@@ -253,6 +304,15 @@ For non-technical subjects (history, cooking, music theory, finance, etc.), this
 
 ### The Feynman Technique
 Explain every concept as if teaching a curious beginner. If you can't explain it simply, you don't understand it well enough.
+
+### Factual Freshness & Anti-Obsolescence (Required)
+Courses live for years; facts written from training-data memory rot silently. Real failures this rule exists to prevent: a renamed product cited under its old name ("AWS SSO" four years after it became IAM Identity Center), a free-tier offer described with terms that changed a year earlier, a book linked in its superseded edition, "18 years of evolution" that becomes wrong every January.
+
+- **Verify volatile facts before writing them — never from memory.** Volatile means: product/service names, pricing and free-tier terms, version numbers, certification names, market shares, book editions, default limits/quotas (timeouts, sizes), CLI command groups (alpha/beta), and anything with a date. Check via web search, official docs (WebFetch), or Context7. If you can't verify, don't state it precisely — generalize or drop it.
+- **Prefer timeless formulations.** Anchor to fixed events, not to "now": write *"lancé en 2006"*, not *"18 ans d'évolution"*; *"le lendemain de Thanksgiving"*, not *"le 4e vendredi de novembre"*. Avoid "currently", "as of today", "the newest X" unless the sentence still reads true in three years.
+- **Quarantine what must stay volatile.** Sometimes the course genuinely needs a perishable fact (a free-tier amount, a price order of magnitude). State it with its date/qualifier (*"depuis mi-2025"*, *"de l'ordre de"*), per provider when providers differ (never generalize one vendor's terms to all), and append a pointer to the authoritative page ("vérifie les conditions à jour sur …").
+- **No invented statistics.** Every precise number ("80% of new projects", "doubles retention", "95% of incidents") needs a verifiable source — name it — or must be softened to a qualitative claim ("the large majority", "improves retention noticeably"). Plausible-sounding precision is worse than honest vagueness.
+- **Name renames.** When a product was renamed, use the current official name and gloss the old one once: *"IAM Identity Center (ex-AWS SSO)"*. Pick ONE canonical spelling per product and use it across the whole course (and its sibling courses when they share a thread).
 
 ### Learning Architecture (per chapter)
 
@@ -297,11 +357,21 @@ Whatever the form, make it **realistic and concrete** — never vague placeholde
 - Use when bridging from a known concept to a new one (or contrasting two new concepts).
 - Include a "Role" / "Why" / "When to use" column — not just "A = B".
 
+### Cross-Linking to Sibling Courses (when the project hosts several)
+If the target project hosts **multiple courses** under `courses/` and a chapter mentions a concept that has its own dedicated course there, link to it — don't leave the learner to discover it by chance. This turns a standalone course into a connected learning path. A single-course project has nothing to cross-link, so skip this.
+
+- **Discover what exists first.** Before writing, list the sibling courses (`ls courses/`) and note the slugs whose topics your course touches. For a Docker course, that might be `kubernetes`, `aws`, `networking`, `github`, `nginx`, `terraform` — *only if* those courses actually exist in the project.
+- **Link inline, at the point of mention.** When a notion that maps to another course first comes up in prose, link it right there using an `explanation`/analogy `html` field: `… orchestrated with <a href="../kubernetes/">Kubernetes (see the course)</a> …`. Use a **relative path from the course folder** — `../<slug>/` (note the trailing slash). Don't force it: link the first substantive mention, not every occurrence.
+- **Group them in the closing chapter.** The closing `resources` block can include a dedicated group — `🔗 Continue on this platform` (translate to the course language) — listing the relevant sibling courses with a one-line `note` on why each is the natural next step. Use the same `../<slug>/` relative `href`.
+- **Only link courses that genuinely exist** in `courses/` and are genuinely related. Verify the slug resolves to a real folder; never invent a course link. A relative internal link is the one allowed exception to the "all `href`s must be real `https://…` URLs" rule for resources.
+
 ### Quizzes
 - 3–5 MCQs after each main chapter; 8–12 MCQs in the closing chapter's final recap.
 - Questions test UNDERSTANDING, not memorization.
 - Include plausible distractors that address common misconceptions.
 - Include `explanation` strings — the renderer shows them as feedback after submission.
+- **Vary the position of the correct answer.** Do NOT default the correct option to the same index every time (a very common failure mode is making `correct: 1` — option B — for nearly every question). Spread `correct` roughly evenly across all option positions, and within a single chapter make consecutive questions land on different indices (for a 4-option/4-question chapter, aim for each of 0/1/2/3 used once). A reader should never be able to pass by always picking the same slot. When you write a question, place the right answer in a deliberately chosen slot and reorder the distractors around it — don't write the answer first and pad below it.
+- **Bilingual courses:** the `correct` index AND the option ordering must be identical across the `.en` and `.fr` (etc.) files for each question — option at position `i` must mean the same thing in every language. Quick self-check after authoring: the distribution of `correct` values across the whole course should look balanced (e.g. not 85% at index 1), and every `.en`/`.fr` pair must share the same `correct` sequence.
 - The shared `quiz` engine handles state, scoring, retry, and the "≥70% = pass" message — you only supply the data.
 
 ## The Closing Chapter: "Where to Go From Here" (Required)
@@ -328,9 +398,10 @@ Default to **"Where to Go From Here"**. Acceptable variations when they fit the 
    - `🎥 Talks & Videos` — conference talks, lectures, YouTube channels
    - `🎓 Courses` — paid or free deep-dive courses
    - `🛠 Tools / Instruments / Materials` — what to explore next in the ecosystem (only if relevant)
+   - `🔗 Continue on this platform` — *(only if the project hosts related sibling courses)* other courses under `courses/` whose topics this course touched (translate the group title to the course language). Link each with a relative `../<slug>/` `href` and a one-line `note` on why it's the natural next step. See "Cross-Linking to Sibling Courses".
    - `👥 Communities` — Discord, subreddits, forums, Stack Overflow tags, meetups
 
-   Quality over quantity: 3 great resources per category beats 10 mediocre ones. All `href`s must be real `https://…` URLs (the renderer adds `target="_blank" rel="noopener"` automatically).
+   Quality over quantity: 3 great resources per category beats 10 mediocre ones. External `href`s must be real `https://…` URLs; the one exception is internal links to sibling courses, which use a relative `../<slug>/` path (the renderer adds `target="_blank" rel="noopener"` automatically).
 
 5. **Final recap quiz** — `quiz` block with `title: 'Final recap'` and **8–12 MCQs** spanning the entire course. Tests synthesis and connections, not isolated facts. The renderer shows a celebratory completion screen on a passing score (≥70%).
 
@@ -373,6 +444,22 @@ This chapter is a send-off, not a goodbye. Open with a short paragraph (set as `
 - Don't add a course to multiple subject groups — pick one primary domain. Use `data-keywords` for cross-cutting search hits.
 - Don't rewrite or restyle `index.html`'s shell (hero, Pareto band, footer) when adding a card. Touch only the catalog section and (if needed) the topic chips.
 
+## Maintaining an Existing Course (adding or editing chapters)
+
+A course contains several **mirror surfaces** that restate its structure. They are written once at creation and silently go stale the moment a chapter is added, removed, or reordered later. Real failure this rule exists to prevent: a course grown from 7 to 10 chapters whose welcome plan, closing roadmap, and catalog card all still described the original 7.
+
+Whenever you touch a course's chapter list (add / remove / rename / reorder), update **every** mirror in the same turn:
+
+1. **The intro chapter's course plan** (`00-*.js`) — the "here's the path we'll follow" list must name every chapter, including the new one.
+2. **The closing chapter** (`99-*.js`) — the roadmap `svg` (every chapter is a station/node), its `label`, the chapter's `intro` recap, and the final recap quiz (it must sample the NEW chapter's material too, not only the original ones).
+3. **The catalog card** in root `index.html` — `.card-meta` chapter count and duration (`data-chapters` / `data-hours` if present) must match the real count; re-estimate the duration honestly.
+4. **`course.config.js`** — `duration`, and group membership if the course uses chapter groups.
+5. **Cross-chapter references** — "as we saw in the previous chapter", "we'll cover X later", and inter-chapter `#id` links on both sides of the insertion point still point at the right neighbors.
+
+Also re-run the **freshness pass** (see "Factual Freshness & Anti-Obsolescence") on any volatile fact the edited chapters contain — an edit session is the natural moment to catch facts that expired since the course was written.
+
+The validator subagent for a maintenance edit must explicitly diff the chapter list in `course.config.js` against all five mirrors above and report any that still describe the old structure.
+
 ## Output Checklist
 
 Before delivering the course, verify:
@@ -388,12 +475,17 @@ Before delivering the course, verify:
 - [ ] Every block has a recognised `type` (one of the 13 in the table) and the required fields
 - [ ] Every term is defined the first time it appears
 - [ ] All examples (code or otherwise) are correct and realistic
+- [ ] Volatile facts (product/service names, pricing, free tiers, versions, certifications, book editions, quotas) were verified against a current source — none written from memory; precise statistics are sourced or softened; formulations are timeless (anchored to fixed events, not "now")
+- [ ] If chapters were added/removed/reordered in an existing course: intro plan, closing roadmap + recap quiz, catalog card metadata, `course.config.js` duration, and cross-chapter references were all updated to match (see "Maintaining an Existing Course")
 - [ ] All SVGs include a `label` (becomes `aria-label`) and use `currentColor` for theme support
 - [ ] All text passes WCAG AA contrast (test by toggling between light and dark themes)
 - [ ] Every chapter has a `quiz` block with 3–5 questions
+- [ ] Quiz `correct` answers vary in position (not nearly all the same index, e.g. not 85% at option B); within a chapter, consecutive questions use different indices; for bilingual courses the `correct` index + option order are identical across language files
 - [ ] Course ends with a `99-where-to-go.js` chapter containing, in order: a roadmap `svg`, an `advanced-topics` block (4–8 items), a `next-projects` block (3–5 items), a categorised `resources` block, and a final-recap `quiz` (8–12 questions)
 - [ ] `config.lang` matches a file in `shared/strings/` (or you added one)
-- [ ] If the project has a root `index.html` catalog: course is registered in it (card added to the correct subject group — creating the group if none fit; topic chip added if new; colors and metadata match the actual course; `href="courses/<slug>/"` with a trailing slash). If the project has no catalog, this step is skipped.
+- [ ] If the project hosts related sibling courses under `courses/`: they are linked inline (`../<slug>/`) at first mention and gathered in a "Continue on this platform" group in the closing `resources` block (verify each slug is a real folder)
+- [ ] If the project has a root `index.html` catalog: the course is registered in it — card added to the correct subject group (created the group if none fit), topic chip added if new, colors and metadata match the actual course, `href="courses/<slug>/"` (trailing slash). If the project has no catalog, this is skipped.
+- [ ] A separate validator subagent reviewed the finished work (not just the author), its report came back clean, and any issues it raised were fixed — see "Validation by a Subagent"
 - [ ] You loaded the course in a browser via a local server (or Vercel preview) — not by opening the file directly. Sidebar nav, scroll-spy, prev/next, theme toggle, copy buttons, tabs, and quizzes all work.
 
 ## Example Prompt → Output Flows

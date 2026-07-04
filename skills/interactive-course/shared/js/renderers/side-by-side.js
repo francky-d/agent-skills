@@ -7,10 +7,14 @@ import { setInline } from './inline.js';
  *     left:  { title: 'Before', html: '<p>…</p>' },
  *     right: { title: 'After',  code: { lang: 'ts', code: '…' } } }
  *
- * Each panel accepts one of:
+ * Each panel accepts any of:
  *   - html: '...'                  → rendered as trusted HTML
  *   - code: { lang, code }         → rendered as a syntax-highlighted <pre><code>
  *   - text: '...'                  → rendered as plain text
+ *
+ * `html` and `code` may be combined: the html renders first as a lead
+ * paragraph, the highlighted code block after it. `text` is a fallback used
+ * only when neither html nor code is present.
  */
 export default function renderSideBySide(block) {
   const wrap = document.createElement('div');
@@ -31,6 +35,11 @@ export default function renderSideBySide(block) {
     const body = document.createElement('div');
     body.className = 'side-panel-body';
 
+    if (data.html) {
+      const lead = document.createElement('div');
+      lead.innerHTML = data.html;
+      while (lead.firstChild) body.appendChild(lead.firstChild);
+    }
     if (data.code && typeof data.code === 'object' && typeof data.code.code === 'string') {
       const pre = document.createElement('pre');
       pre.className = 'code-block';
@@ -39,9 +48,7 @@ export default function renderSideBySide(block) {
       codeEl.innerHTML = highlight(data.code.code, data.code.lang);
       pre.appendChild(codeEl);
       body.appendChild(pre);
-    } else if (data.html) {
-      body.innerHTML = data.html;
-    } else if (data.text) {
+    } else if (!data.html && data.text) {
       setInline(body, data.text);
     }
 

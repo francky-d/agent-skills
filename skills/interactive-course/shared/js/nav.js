@@ -1,4 +1,5 @@
-import { getStatus } from './progress.js';
+import { getStatus, toggleFinished } from './progress.js';
+import { t } from './i18n.js';
 
 /**
  * Builds the sidebar nav from a list of items that can be either flat
@@ -65,36 +66,55 @@ function renderGroup(group, startIndex) {
 }
 
 function renderChapterLink(chapter, index) {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'nav-link';
-  btn.dataset.section = chapter.id;
+  // Row wrapper (not a button) so it can hold two independent controls:
+  // the status dot toggles completion, the trigger navigates. Nesting a
+  // <button> inside a <button> would be invalid HTML, hence the split.
+  const row = document.createElement('div');
+  row.className = 'nav-link';
+  row.dataset.section = chapter.id;
 
   const num = document.createElement('span');
   num.className = 'nav-num';
   num.textContent = String(index + 1).padStart(2, '0');
-  btn.appendChild(num);
+  row.appendChild(num);
 
-  const status = document.createElement('span');
+  const status = document.createElement('button');
+  status.type = 'button';
   status.className = 'nav-status';
-  status.dataset.status = getStatus(chapter.id);
-  status.setAttribute('aria-hidden', 'true');
-  btn.appendChild(status);
+  applyDotStatus(status, chapter.id);
+  status.addEventListener('click', (e) => {
+    // Standalone control — must not bubble into row hover/active logic.
+    e.stopPropagation();
+    toggleFinished(chapter.id);
+  });
+  row.appendChild(status);
 
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'nav-link-trigger';
   const label = document.createElement('span');
   label.className = 'nav-link-label';
   label.textContent = chapter.title;
-  btn.appendChild(label);
+  trigger.appendChild(label);
+  trigger.addEventListener('click', () => scrollToSection(chapter.id));
+  row.appendChild(trigger);
 
-  btn.addEventListener('click', () => scrollToSection(chapter.id));
-  return btn;
+  return row;
+}
+
+function applyDotStatus(dot, id) {
+  const finished = getStatus(id) === 'finished';
+  dot.dataset.status = getStatus(id);
+  dot.setAttribute('aria-pressed', String(finished));
+  dot.setAttribute('aria-label', t('nav_mark_finished'));
+  dot.setAttribute('title', finished ? t('mark_finished_undo') : t('mark_finished'));
 }
 
 export function refreshNavStatus() {
   document.querySelectorAll('.nav-link').forEach((link) => {
     const id = link.dataset.section;
     const dot = link.querySelector('.nav-status');
-    if (id && dot) dot.dataset.status = getStatus(id);
+    if (id && dot) applyDotStatus(dot, id);
   });
 }
 

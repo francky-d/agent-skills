@@ -9,6 +9,9 @@ export default {
   next: 'Next',
   mark_finished: '✓ Mark chapter as finished',
   mark_finished_undo: '✓ Finished — click to undo',
+  nav_mark_finished: 'Mark chapter as finished',
+  reset_progress: 'Reset progress',
+  reset_progress_confirm: 'Reset your progress for this course? This clears finished chapters and your resume position. This cannot be undone.',
 
   // Block labels
   analogy: 'Analogy',
@@ -74,6 +77,8 @@ export default {
   cat_filter_devops: 'DevOps',
   cat_filter_cloud: 'Cloud',
   cat_filter_fundamentals: 'Fundamentals',
+  cat_filter_ai: 'AI & LLMs',
+  cat_filter_finance: 'Finance',
   cat_sidebar_title: 'Subjects',
   cat_sidebar_close: 'Close subjects',
   cat_sidebar_hint: 'Press',
@@ -81,6 +86,8 @@ export default {
   cat_subject_all: 'All',
   cat_subject_dev_short: 'Development',
   cat_subject_cloud_short: 'Cloud & DevOps',
+  cat_subject_ai_short: 'AI & ML',
+  cat_subject_finance_short: 'Finance & Money',
   cat_empty_h3: 'No courses found',
   cat_empty_lede: 'Try adjusting your search or filters.',
   cat_footer: 'Crafted with care · Single-file interactive courses · 80/20 Pareto-driven · ',

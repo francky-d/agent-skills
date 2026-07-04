@@ -8,6 +8,7 @@
 
 const LANGUAGES = {
   js: jsRules(),
+  javascript: jsRules(),
   ts: jsRules({ typescript: true }),
   typescript: jsRules({ typescript: true }),
   jsx: jsRules({ jsx: true }),
@@ -26,6 +27,7 @@ const LANGUAGES = {
   vue: vueRules(),
   css: cssRules(),
   sql: sqlRules(),
+  prisma: prismaRules(),
   go: goRules(),
   golang: goRules(),
   php: phpRules(),
@@ -262,6 +264,28 @@ function sqlRules() {
     { regex: /'(?:\\.|[^'\\])*'/g, cls: 'st' },
     { regex: new RegExp(`\\b(${kw.join('|')})\\b`, 'gi'), cls: 'kw' },
     { regex: /\b\d+\b/g, cls: 'nu' },
+  ];
+}
+
+// Prisma schema language (schema.prisma): block keywords (model/enum/generator/
+// datasource), scalar types (String/Int/DateTime…), attributes (@id, @default,
+// @@unique), functions (uuid(), now()), and "//" comments.
+function prismaRules() {
+  const kw = ['model', 'enum', 'generator', 'datasource', 'type', 'view'];
+  const types = ['String', 'Boolean', 'Int', 'BigInt', 'Float', 'Decimal', 'DateTime', 'Json', 'Bytes'];
+  return [
+    { regex: /\/\/[^\n]*/g, cls: 'cm' },
+    { regex: /"(?:\\.|[^"\\])*"/g, cls: 'st' },
+    // Attributes & block attributes: @id, @default, @relation, @@unique, @@index
+    { regex: /@@?[A-Za-z_]\w*/g, cls: 'fn' },
+    { regex: new RegExp(`\\b(${kw.join('|')})\\b`, 'g'), cls: 'kw' },
+    { regex: new RegExp(`\\b(${types.join('|')})\\b`, 'g'), cls: 'ty' },
+    { regex: /\b\d[\d_.]*\b/g, cls: 'nu' },
+    // Model / enum / composite type names (PascalCase)
+    { regex: /\b([A-Z][A-Za-z0-9_]*)\b/g, cls: 'ty' },
+    // Native-attribute / function calls: uuid(), now(), autoincrement()
+    { regex: /\b([a-z_]\w*)\s*(?=\()/g, cls: 'fn' },
+    { regex: /[?[\]]/g, cls: 'op' },
   ];
 }
 

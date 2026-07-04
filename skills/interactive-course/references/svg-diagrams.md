@@ -88,8 +88,9 @@ Define one marker at the top of the SVG, reuse it:
 
 ## Pattern: lifecycle / flow
 
-Five colored boxes in a row with arrows. The pattern used in 00-intro.js,
-04-form-validation.js, and 07-full-crud.js.
+Five colored boxes in a row with arrows. The demo uses this pattern in
+`courses/example-course/content/01-snapshots.js` (working tree → staging → repository)
+and `courses/example-course/content/02-branching.js` (a branch diverging and merging back).
 
 Each step gets its own color. Avoid more than 5 colors in one row;
 beyond that, group related steps under one hue.
@@ -144,13 +145,12 @@ side, **cool** hues for the "new" side. Same shape on both — it reads as
 - Right column: `var(--accent)` (the course's primary)
 - Terminal node ("JSON 201"): `var(--success)` on both sides
 
-This is the layout used in 00-intro.js — 5 stacked boxes per side, vertical
-arrows in the column color.
+A typical layout: 5 stacked boxes per side, vertical arrows in the column color.
 
 ## Pattern: sequence diagram (swimlanes)
 
 Three actors (Client / Server / DB), vertical lifelines, horizontal messages.
-Used in 08-auth-jwt.js.
+Reach for this in an auth or request-lifecycle chapter.
 
 - Lane headers as small rounded rects, each with its own color.
 - Lifelines are `stroke-dasharray="3 4"` + `opacity="0.55"` of the lane color.
@@ -168,7 +168,7 @@ Used in 08-auth-jwt.js.
 
 ## Pattern: directory tree
 
-Used in 01-go-essentials.js and 02-echo-foundations.js.
+Handy when a chapter introduces a project's file/folder layout.
 
 - Wrap the whole tree in one rounded rect (`stroke="var(--accent)" opacity="0.45"`)
   to set off the figure.
@@ -180,7 +180,7 @@ Used in 01-go-essentials.js and 02-echo-foundations.js.
 
 ## Pattern: onion / concentric layers
 
-Used in 05-middleware.js for the middleware onion. Concentric ellipses,
+A middleware onion is the classic use. Concentric ellipses,
 each in a different color, with the handler in the center as a solid colored circle.
 
 ```svg
@@ -197,7 +197,7 @@ inner = specific (`--success`). The eye reads outside-in.
 
 ## Pattern: roadmap / skill tree
 
-Used in 99-where-to-go.js. Three zones:
+Used in every closing chapter — see `courses/example-course/content/99-where-to-go.js`. Three zones:
 
 - **Completed** (left): green spine + filled `var(--success)` circles.
 - **Current** (middle): a ring + filled `var(--accent)` circle, larger radius
@@ -210,7 +210,7 @@ done, hollow + dashed = future.
 
 ## Pattern: entity relationship
 
-Used in `courses/django-rest/content/02-models-migrations.js`.
+For a data-model chapter (tables, documents, relationships).
 
 - Each entity = a rounded rect. Inside: a colored title row, a thin separator
   line, then field names in `JetBrains Mono`.
@@ -281,13 +281,13 @@ When you finish a diagram:
 
 ## When in doubt
 
-Open one of these as a reference:
+The bundled demo shows two of these patterns end-to-end — open them to see the
+markup in context:
 
-- `courses/go-echo/content/00-intro.js` — side-by-side flow with terminal nodes
-- `courses/go-echo/content/04-form-validation.js` — flow with error branch
-- `courses/go-echo/content/05-middleware.js` — concentric onion
-- `courses/go-echo/content/07-full-crud.js` — multi-tier architecture
-- `courses/go-echo/content/08-auth-jwt.js` — sequence/swimlane
-- `courses/go-echo/content/10-queue-jobs.js` — fan-out architecture
-- `courses/go-echo/content/99-where-to-go.js` — roadmap / skill tree
-- `courses/django-rest/content/02-models-migrations.js` — entity-relationship
+- `courses/example-course/content/01-snapshots.js` — lifecycle / flow (a row of boxes)
+- `courses/example-course/content/02-branching.js` — branching flow
+- `courses/example-course/content/99-where-to-go.js` — roadmap / skill tree
+
+For the other patterns (side-by-side comparison, swimlane sequence, directory tree,
+onion layers, entity-relationship), the inline SVG samples earlier in this file are the
+reference — copy one and adapt the colors and labels to your chapter.
