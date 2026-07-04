@@ -38,7 +38,36 @@ into separate, focused commits with imperative subjects and motivation-first
 bodies. By default it only proposes the message(s); it doesn't run `git commit`
 unless asked.
 
-## Install a skill
+## Install
+
+Three ways — pick whichever fits your agent and workflow.
+
+### 1. skills CLI (any agent — Claude Code, Cursor, Codex, …)
+
+The [`skills`](https://skills.sh) CLI installs a repo's skills into the location
+your agent reads from. Run it from your project root:
+
+```bash
+npx skills add francky-d/agent-skills
+```
+
+It discovers every `skills/<name>/SKILL.md` in the repo and installs them.
+
+### 2. Claude Code plugin
+
+This repo doubles as a single-plugin Claude Code marketplace. From inside
+Claude Code:
+
+```
+/plugin marketplace add francky-d/agent-skills
+/plugin install agent-skills@francky-d
+```
+
+That makes both skills (`interactive-course` and `commit`) available in the
+session. (`agent-skills` is the plugin; `francky-d` is the marketplace this repo
+declares.)
+
+### 3. Manual copy (agent-agnostic)
 
 Pick a skill folder under `skills/` and copy it into the directory your agent
 reads skills from. For Claude Code, that's `.claude/skills/` in the project or
@@ -83,14 +112,17 @@ lives at `skills/interactive-course/courses/example-course/`.
 ## Repo layout
 
 ```text
-skills/                            ← repo root
-├── README.md
+agent-skills/                      ← repo root
+├── .claude-plugin/                ← makes the repo installable as a Claude Code plugin
+│   ├── marketplace.json           ← 1 plugin, source "." (the repo itself)
+│   └── plugin.json
+├── README.md / README_FR.md
 ├── LICENSE
 ├── .gitignore
-└── skills/                        ← all skills live here
+└── skills/                        ← all skills live here (found by the skills CLI *and* the plugin)
     ├── commit/                    ← commit-message skill (single SKILL.md)
     └── interactive-course/        ← course-authoring skill, self-contained
-        ├── SKILL.md               ← what Claude reads
+        ├── SKILL.md               ← what the agent reads
         ├── references/            ← deeper docs referenced from SKILL.md
         ├── shared/                ← the rendering engine (CSS, JS, strings)
         ├── courses/
