@@ -1,0 +1,19 @@
+{
+  "name": "francky-d",
+  "owner": {
+    "name": "Franck Djacoto",
+    "url": "https://github.com/francky-d"
+  },
+  "metadata": {
+    "description": "Agent-agnostic skills by Franck Djacoto, installable via the skills CLI, as a Claude Code plugin, or by manual copy.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "agent-skills",
+      "source": ".",
+      "description": "Agent-agnostic skills: interactive-course (bundled course engine + demo) and commit (Conventional Commits helper).",
+      "version": "0.1.0"
+    }
+  ]
+}

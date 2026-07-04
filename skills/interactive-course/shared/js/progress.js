@@ -67,6 +67,24 @@ export function toggleFinished(id) {
   notify();
 }
 
+/**
+ * Wipes all persisted progress for the current course (visited, finished,
+ * and resume position), then repaints the bar to 0% and refreshes every
+ * subscriber. The IntersectionObserver stays live, so the chapter currently
+ * in view is re-marked "in progress" on the next scroll tick.
+ */
+export function resetProgress() {
+  try {
+    localStorage.removeItem(visitedKey());
+    localStorage.removeItem(finishedKey());
+    localStorage.removeItem(lastKey());
+  } catch {
+    /* storage unavailable — ignore */
+  }
+  paint();
+  notify();
+}
+
 export function getLastChapter() {
   try {
     return localStorage.getItem(lastKey()) || null;

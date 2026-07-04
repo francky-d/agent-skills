@@ -9,6 +9,9 @@
     --orange: #f59e0b;
     --pink: #ec4899;
     --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --catalog-page-max: 1800px;
+    --catalog-page-padding: clamp(1.25rem, 3vw, 3rem);
+    --catalog-header-height: 76px;
 
     --bg: #0f1117;
     --bg-card: #1a1c28;
@@ -77,9 +80,9 @@
   }
 
   .nav {
-    max-width: 1200px;
+    max-width: var(--catalog-page-max);
     margin: 0 auto;
-    padding: 1.1rem 2rem;
+    padding: 1.1rem var(--catalog-page-padding);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -146,9 +149,9 @@
 
   /* Hero */
   .hero {
-    max-width: 1200px;
+    max-width: var(--catalog-page-max);
     margin: 0 auto;
-    padding: 6rem 2rem 3rem;
+    padding: 6rem var(--catalog-page-padding) 3rem;
     text-align: center;
     position: relative;
   }
@@ -229,9 +232,9 @@
 
   /* Pareto Pledge band */
   .pareto {
-    max-width: 1200px;
+    max-width: var(--catalog-page-max);
     margin: 0 auto;
-    padding: 1rem 2rem 0;
+    padding: 1rem var(--catalog-page-padding) 0;
   }
   .pareto-card {
     background: linear-gradient(135deg, color-mix(in srgb, var(--orange) 14%, var(--bg-card)), color-mix(in srgb, var(--accent) 10%, var(--bg-card)));
@@ -321,13 +324,24 @@
 
   /* Filters */
   .filters {
-    max-width: 1200px;
+    position: sticky;
+    top: var(--catalog-header-height);
+    z-index: 90;
+    max-width: var(--catalog-page-max);
     margin: 0 auto;
-    padding: 2.5rem 2rem 0.5rem;
+    padding: 0.9rem var(--catalog-page-padding);
     display: flex;
     gap: 1rem;
     align-items: center;
     flex-wrap: wrap;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    box-shadow:
+      0 12px 32px color-mix(in srgb, var(--bg) 55%, transparent),
+      0 0 0 100vmax color-mix(in srgb, var(--bg) 86%, transparent);
+    clip-path: inset(0 -100vmax);
   }
 
   .search {
@@ -383,9 +397,9 @@
 
   /* Catalog grid container */
   .catalog {
-    max-width: 1200px;
+    max-width: var(--catalog-page-max);
     margin: 0 auto;
-    padding: 1.5rem 2rem 5rem;
+    padding: 1.5rem var(--catalog-page-padding) 5rem;
   }
 
   /* ============================================
@@ -626,7 +640,7 @@
   /* Course cards */
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
     gap: 1.5rem;
   }
 
@@ -782,6 +796,7 @@
   footer a:hover { text-decoration: underline; }
 
   @media (max-width: 640px) {
+    :root { --catalog-header-height: 72px; }
     .hero { padding: 4rem 1.25rem 2rem; }
     .hero-stats { gap: 2rem; }
     .filters, .catalog, .pareto { padding-left: 1.25rem; padding-right: 1.25rem; }

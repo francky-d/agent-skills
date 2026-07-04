@@ -59,7 +59,7 @@
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  padding: 0.6rem 0.8rem;
+  padding: 0 0.8rem;
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
   font-size: 0.92rem;
@@ -79,10 +79,22 @@
   flex-shrink: 0;
 }
 .nav-link.active .nav-num { color: var(--accent); }
+
+/* Chapter title acts as the navigation trigger; fills the remaining width. */
+.nav-link-trigger {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 0.6rem 0;
+  text-align: left;
+}
 .nav-link-label { flex: 1; min-width: 0; }
 
-/* Status dot: not_started ○ / in_progress ◐ / finished ✓ */
+/* Status dot: not_started ○ / in_progress ◐ / finished ✓.
+   It's a real button — click to toggle the chapter's finished state. */
 .nav-status {
+  position: relative;
   flex-shrink: 0;
   width: 14px;
   height: 14px;
@@ -94,7 +106,21 @@
   font-size: 9px;
   line-height: 1;
   color: transparent;
-  transition: background var(--transition), border-color var(--transition), color var(--transition);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition),
+    color var(--transition), transform var(--transition);
+}
+/* Invisible padding so the tiny dot stays an easy click/tap target. */
+.nav-status::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+}
+.nav-status:hover { transform: scale(1.25); }
+.nav-status:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .nav-status[data-status="in_progress"] {
   border-color: var(--warning);
@@ -166,11 +192,38 @@
   gap: var(--space-3);
 }
 
+.sidebar-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.sidebar-reset svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+.sidebar-reset:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
 /* Main ------------------------------------------------------------------- */
 .main {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  overflow-x: hidden;
 }
 
 .progress-bar {
@@ -189,14 +242,18 @@
 
 .content {
   padding: var(--space-8) var(--space-6);
-  max-width: 880px;
+  max-width: min(1120px, 100%);
   width: 100%;
+  min-width: 0;
   margin: 0 auto;
+  overflow-x: hidden;
 }
 
 .chapter {
   margin-bottom: var(--space-8);
   padding-top: var(--space-4);
+  min-width: 0;
+  max-width: 100%;
   scroll-margin-top: 1rem;
 }
 .chapter + .chapter { border-top: 1px solid var(--border); padding-top: var(--space-8); }

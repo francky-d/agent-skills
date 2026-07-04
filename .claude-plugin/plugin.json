@@ -1,0 +1,12 @@
+{
+  "name": "agent-skills",
+  "description": "Agent-agnostic skills: interactive-course (a bundled engine + demo for building premium interactive crash courses on any subject) and commit (a Conventional Commits message helper).",
+  "version": "0.1.0",
+  "author": {
+    "name": "Franck Djacoto"
+  },
+  "homepage": "https://github.com/francky-d/agent-skills",
+  "repository": "https://github.com/francky-d/agent-skills",
+  "license": "MIT",
+  "keywords": ["skills", "interactive-course", "commit", "education", "conventional-commits"]
+}

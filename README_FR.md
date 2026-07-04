@@ -41,7 +41,36 @@ distincts et ciblés, avec des sujets à l'impératif et des corps qui mettent l
 motivation en avant. Par défaut, il propose seulement le(s) message(s) ; il ne
 lance `git commit` que si tu le demandes explicitement.
 
-## Installer un skill
+## Installation
+
+Trois méthodes — choisis celle qui convient à ton agent et à ton flux de travail.
+
+### 1. CLI skills (tout agent — Claude Code, Cursor, Codex, …)
+
+La CLI [`skills`](https://skills.sh) installe les skills d'un repo à l'endroit
+où ton agent les lit. Lance-la depuis la racine de ton projet :
+
+```bash
+npx skills add francky-d/agent-skills
+```
+
+Elle découvre chaque `skills/<name>/SKILL.md` du repo et les installe.
+
+### 2. Plugin Claude Code
+
+Ce repo fait aussi office de marketplace Claude Code à plugin unique. Depuis
+Claude Code :
+
+```
+/plugin marketplace add francky-d/agent-skills
+/plugin install agent-skills@francky-d
+```
+
+Les deux skills (`interactive-course` et `commit`) deviennent disponibles dans
+la session. (`agent-skills` est le plugin ; `francky-d` est le marketplace
+déclaré par ce repo.)
+
+### 3. Copie manuelle (indépendant de l'agent)
 
 Choisis un dossier de skill sous `skills/` et copie-le dans le répertoire où
 ton agent lit ses skills. Pour Claude Code, c'est `.claude/skills/` dans le
@@ -89,12 +118,14 @@ d'exemple se trouve dans `skills/interactive-course/courses/example-course/`.
 ## Arborescence du repo
 
 ```text
-skills/                            ← racine du repo
-├── README.md
-├── README_FR.md
+agent-skills/                      ← racine du repo
+├── .claude-plugin/                ← rend le repo installable comme plugin Claude Code
+│   ├── marketplace.json           ← 1 plugin, source "." (le repo lui-même)
+│   └── plugin.json
+├── README.md / README_FR.md
 ├── LICENSE
 ├── .gitignore
-└── skills/                        ← tous les skills vivent ici
+└── skills/                        ← tous les skills vivent ici (trouvés par la CLI skills *et* le plugin)
     ├── commit/                    ← skill de messages de commit (un seul SKILL.md)
     └── interactive-course/        ← skill d'auteur de cours, autonome
         ├── SKILL.md               ← ce que l'agent lit

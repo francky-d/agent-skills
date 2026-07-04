@@ -12,6 +12,7 @@ import resources from './resources.js';
 import advancedTopics from './advanced-topics.js';
 import nextProjects from './next-projects.js';
 import prerequisites from './prerequisites.js';
+import { highlightEmbedded } from './embedded-code.js';
 
 const registry = {
   explanation,
@@ -43,7 +44,9 @@ export function renderBlock(block) {
     err.textContent = `Unknown block type: ${block.type}`;
     return err;
   }
-  return renderer(block);
+  const el = renderer(block);
+  highlightEmbedded(el); // highlight any language-tagged <pre><code> embedded in trusted HTML
+  return el;
 }
 
 export function registerRenderer(type, fn) {

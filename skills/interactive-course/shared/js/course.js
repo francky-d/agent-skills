@@ -2,7 +2,7 @@ import { renderBlock } from './renderers/index.js';
 import { setInline } from './renderers/inline.js';
 import { t } from './i18n.js';
 import { scrollToSection } from './nav.js';
-import { getStatus, toggleFinished, markFinished, subscribe } from './progress.js';
+import { getStatus, toggleFinished, markFinished, subscribe, resetProgress } from './progress.js';
 
 export function renderCourse(config, root) {
   const title = config._title || config.title;
@@ -38,6 +38,14 @@ export function renderCourse(config, root) {
         <nav class="sidebar-nav" id="sidebar-nav"></nav>
         <div class="sidebar-footer">
           <span style="font-size: 0.78rem; color: var(--text-muted);">${escapeHtml(duration || '')}</span>
+          <button class="sidebar-reset" data-reset-progress type="button" title="${t('reset_progress')}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>${t('reset_progress')}</span>
+          </button>
         </div>
       </aside>
 
@@ -49,6 +57,10 @@ export function renderCourse(config, root) {
   `;
 
   root.innerHTML = html;
+
+  root.querySelector('[data-reset-progress]')?.addEventListener('click', () => {
+    if (window.confirm(t('reset_progress_confirm'))) resetProgress();
+  });
 
   const content = root.querySelector('#content');
 
