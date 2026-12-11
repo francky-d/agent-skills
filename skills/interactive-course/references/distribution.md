@@ -35,22 +35,18 @@ is a pedagogical choice, not a prerequisite for courses or platforms.
    examples for future courses; do not copy them over existing content.
 5. Run structure checks and browse at least one existing course and catalogue.
 
-## Maintainer export
+## Verify a distributed bundle
 
-My-courses is the upstream development source. The public skill is an assembled
-artifact, never an independently patched engine. No source-site courses, site
-configuration, project contracts or local editorial profile are exported.
+Each bundle contains its own engine, replaceable examples and validation tools.
+Its release metadata contains only a version, configuration version and content
+hash. Using or validating it requires no access to another repository.
 
 ```sh
-node scripts/export-interactive-course.mjs --output /tmp/interactive-course
-node scripts/check-interactive-course-bundle.mjs /tmp/interactive-course
-node scripts/export-interactive-course.mjs --check /path/to/installed/bundle
+node scripts/check-interactive-course-bundle.mjs /path/to/skill-bundle
 ```
 
-The output directory must be absent or empty. `--check` is read-only and detects
-differences from the current source, not a broken released version. Each release
-records its source commit and a content hash. Source commits can advance while a
-release remains pinned to an earlier revision.
+The checker verifies file integrity, local imports, storage isolation and the
+bundled course schemas. It neither downloads nor checks out a development source.
 
 Core Node checks are separate from optional browser and network tools. A missing
 browser dependency is an explicit skip, never a successful browser check.

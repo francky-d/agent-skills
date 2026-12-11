@@ -112,13 +112,12 @@ agent-skills/
 
 ## Maintaining the course skill
 
-`My-courses` is the development source; this repository distributes the exported
-skill. Engine changes are made upstream and exported, not patched independently
-here. Each bundle records its source commit, content hash and whether the source
-had local changes. Regenerate from a committed source before publishing a release.
+Each skill is self-contained. CI validates only files in this repository and
+checks that the skills can be packaged separately. The optional manual packaging
+workflow produces the two ZIP downloads; no workflow accesses another repository.
 
-CI checks the bundle and its examples. The manual **Compare with course skill
-upstream** workflow reports differences from an upstream ref separately from
-whether the current bundle is valid. Consumer updates preserve `site/` and courses.
+Course releases contain only a version, configuration version and content hash.
+Updating the engine preserves consumer-owned `site/` data and courses. See the
+[configuration and update guide](skills/interactive-course/references/distribution.md).
 
 MIT — see [LICENSE](LICENSE).

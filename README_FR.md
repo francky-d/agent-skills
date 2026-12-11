@@ -115,14 +115,12 @@ agent-skills/
 
 ## Maintenance du skill de cours
 
-`My-courses` reste la source de développement ; ce dépôt distribue le skill
-exporté. Les évolutions du moteur se font à la source, sans maintenir une copie
-corrigée séparément ici. Le bundle enregistre son commit source, son empreinte et
-la présence éventuelle de modifications locales. Régénère-le après le commit
-source avant de publier une version.
+Chaque skill est autonome. La CI valide uniquement les fichiers de ce dépôt et
+vérifie que les skills se mettent en archives séparément. Le workflow manuel de
+packaging produit les deux ZIP ; aucun workflow n’accède à un autre dépôt.
 
-La CI vérifie le bundle et ses exemples. Le workflow manuel **Compare with course
-skill upstream** distingue les écarts avec une référence source de la validité du
-bundle existant. Les mises à jour des utilisateurs préservent `site/` et les cours.
+Les versions du moteur exposent uniquement un numéro, une version de configuration
+et une empreinte de contenu. Les mises à jour préservent les données `site/` et
+les cours de l’utilisateur. Voir le [guide de configuration et de mise à jour](skills/interactive-course/references/distribution.md).
 
 MIT — voir [LICENSE](LICENSE).

@@ -1,8 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "configurationVersion": 1,
-  "notes": "Site data lives outside shared/. Storage is namespaced; legacy migration is opt-in.",
-  "sourceCommit": "2578c89af5bfa4e0fa757c90f7417c5c7c5bf37d",
-  "sourceDirty": false,
-  "contentHash": "14f67e43b6d2b00c84d111069356bebb72755eb92a6a6900cb0a06fc9a38f5eb"
+  "contentHash": "322b121c7bdbba84a96daa214b1bd6076d0a142b4131ae2d41829b3ae2a6c828"
 }

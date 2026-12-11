@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Independent agent skills: install only the course creator or only the commit helper.",
-    "version": "0.2.0"
+    "version": "0.2.1"
   },
   "plugins": [
     {
       "name": "interactive-course",
       "source": "./skills/interactive-course",
       "description": "Create your own interactive courses or learning platform on any subject.",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "name": "commit",

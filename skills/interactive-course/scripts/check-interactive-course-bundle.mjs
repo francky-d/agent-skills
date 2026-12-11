@@ -29,6 +29,12 @@ async function walk(dir) {
   }
 }
 await walk(ROOT);
+const version = JSON.parse(await readFile(join(ROOT, 'engine.version.json'), 'utf8'));
+const publicVersionFields = new Set(['version', 'configurationVersion', 'contentHash']);
+for (const name of Object.keys(version)) {
+  if (!publicVersionFields.has(name)) failures.push(`Non-public release metadata: ${name}`);
+}
+if (!/^[a-f0-9]{64}$/.test(version.contentHash || '')) failures.push('Missing release content hash');
 const manifest = JSON.parse(await readFile(join(ROOT, '.bundle-manifest.json'), 'utf8'));
 for (const [name, expected] of Object.entries(manifest.files)) {
   const actual = await readFile(join(ROOT, name)).catch(() => null);

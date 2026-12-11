@@ -8,8 +8,8 @@ import { setInline } from './inline.js';
  *
  * Block shape:
  *   { type: 'tech-sheet',
- *     image: 'docker.io/15932/tribu-api:1.0.1',   // required, shown as code
- *     title: 'API Tribu',                          // optional
+ *     image: 'example/learning-api:1.0.0',        // required, shown as code
+ *     title: 'Learning API',                      // optional
  *     facts: [{ label: 'Port', value: '8000' }],   // optional, inline html values
  *     env: [{ name: 'DJANGO_SECRET_KEY',           // optional
  *             value: '<64 caractères aléatoires>', // or default: '…' (shown as default)

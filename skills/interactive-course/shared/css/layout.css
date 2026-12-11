@@ -63,7 +63,7 @@
 }
 .sidebar-back:hover { color: var(--accent-text); }
 
-/* Link to the Tribu reference page, under "back to courses" (course.js). */
+/* Link to the configured project reference page, under "back to courses" (course.js). */
 .sidebar-project {
   display: block;
   font-size: 0.75rem;
