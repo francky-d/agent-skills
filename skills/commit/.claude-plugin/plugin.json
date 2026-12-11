@@ -1,0 +1,13 @@
+{
+  "name": "commit",
+  "version": "0.1.0",
+  "description": "Write focused Conventional Commits messages from the actual diff.",
+  "author": {
+    "name": "Franck Djacoto"
+  },
+  "repository": "https://github.com/francky-d/agent-skills",
+  "license": "MIT",
+  "skills": [
+    "./"
+  ]
+}

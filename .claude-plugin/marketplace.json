@@ -5,14 +5,20 @@
     "url": "https://github.com/francky-d"
   },
   "metadata": {
-    "description": "Agent-agnostic skills by Franck Djacoto, installable via the skills CLI, as a Claude Code plugin, or by manual copy.",
-    "version": "0.1.0"
+    "description": "Independent agent skills: install only the course creator or only the commit helper.",
+    "version": "0.2.0"
   },
   "plugins": [
     {
-      "name": "agent-skills",
-      "source": ".",
-      "description": "Agent-agnostic skills: interactive-course (bundled course engine + demo) and commit (Conventional Commits helper).",
+      "name": "interactive-course",
+      "source": "./skills/interactive-course",
+      "description": "Create your own interactive courses or learning platform on any subject.",
+      "version": "0.2.0"
+    },
+    {
+      "name": "commit",
+      "source": "./skills/commit",
+      "description": "Write focused Conventional Commits messages from the actual diff.",
       "version": "0.1.0"
     }
   ]

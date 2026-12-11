@@ -1,0 +1,38 @@
+name: Compare with course skill upstream
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: My-courses ref to compare (an update is not a broken release)
+        default: main
+        required: true
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: distribution
+      - uses: actions/checkout@v4
+        with:
+          repository: francky-d/free-courses
+          ref: ${{ inputs.upstream_ref }}
+          path: upstream
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare current distribution with upstream
+        id: drift
+        continue-on-error: true
+        run: node upstream/scripts/export-interactive-course.mjs --check distribution/skills/interactive-course
+      - name: Explain comparison
+        env:
+          OUTCOME: ${{ steps.drift.outcome }}
+        run: |
+          if [ "$OUTCOME" = success ]; then
+            echo 'The distribution matches this upstream ref.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'The comparison differs or could not run. Inspect the log. This is separate from bundle integrity validation; an older pinned release may remain valid.' >> "$GITHUB_STEP_SUMMARY"
+          fi

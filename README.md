@@ -1,141 +1,124 @@
 # agent-skills
 
-🇫🇷 *Version française : [README_FR.md](./README_FR.md)*
+Independent skills for coding agents. Install one skill without installing the
+others. Each directory includes its instructions, resources, documentation and
+license, and also works as its own Claude Code plugin.
 
-A small collection of skills for AI coding agents, maintained as standalone,
-self-contained folders. Each skill is a `SKILL.md` (plus optional supporting
-files) describing a specialized capability the agent can use.
+[Version française](README_FR.md)
 
-Works with any agent that reads skill folders — [Claude Code](https://claude.com/claude-code),
-the [Claude Agent SDK](https://docs.claude.com/en/api/agent-sdk/overview), and
-other clients adopting the same convention. Drop a skill into the location your
-agent reads from (e.g. `.claude/skills/` for Claude Code) and it becomes
-available.
+| Skill | Purpose | Guide |
+|---|---|---|
+| `interactive-course` | Create interactive courses on any subject or your own learning platform | [Usage and prompt gallery](skills/interactive-course/README.md) |
+| `commit` | Propose focused Conventional Commits messages from the actual diff | [Usage](skills/commit/README.md) |
 
-## Skills in this repo
+## Install only the skill you want
 
-### [`skills/interactive-course/`](./skills/interactive-course/)
+With the [skills CLI](https://github.com/vercel-labs/skills):
 
-A zero-build engine for **premium interactive crash courses on any subject** —
-programming, design, science, business, languages, history, music, cooking,
-finance, anything teachable. Authors write content as plain JavaScript data
-objects (typed blocks: explanation, analogy, code, quiz, diagram, …) and the
-shared layer renders accessible, themed, responsive courses with sidebar
-navigation, scroll-spy progress, syntax-highlighted code, MCQ quizzes, dark/light
-theme, and i18n. No build step. No JS dependencies. Deployable to GitHub Pages
-or Vercel.
+```sh
+# Only the course creator
+npx skills add francky-d/agent-skills --skill interactive-course
 
-**Live demo:** [a Git Basics example course](./skills/interactive-course/courses/example-course/)
-(serve `skills/interactive-course/` over HTTP — see below).
-
-### [`skills/commit/`](./skills/commit/)
-
-Write **high-quality git commit messages** that follow Conventional Commits and
-explain the *why* behind a change. The skill reads the actual diff (`git status`,
-`git diff --staged`, `git log`) to understand both what changed and the project's
-existing style, then enforces **atomic commits** — splitting unrelated edits
-into separate, focused commits with imperative subjects and motivation-first
-bodies. By default it only proposes the message(s); it doesn't run `git commit`
-unless asked.
-
-## Install
-
-Three ways — pick whichever fits your agent and workflow.
-
-### 1. skills CLI (any agent — Claude Code, Cursor, Codex, …)
-
-The [`skills`](https://skills.sh) CLI installs a repo's skills into the location
-your agent reads from. Run it from your project root:
-
-```bash
-npx skills add francky-d/agent-skills
+# Or only the commit helper
+npx skills add francky-d/agent-skills --skill commit
 ```
 
-It discovers every `skills/<name>/SKILL.md` in the repo and installs them.
-
-### 2. Claude Code plugin
-
-This repo doubles as a single-plugin Claude Code marketplace. From inside
-Claude Code:
-
-```
-/plugin marketplace add francky-d/agent-skills
-/plugin install agent-skills@francky-d
-```
-
-That makes both skills (`interactive-course` and `commit`) available in the
-session. (`agent-skills` is the plugin; `francky-d` is the marketplace this repo
-declares.)
-
-### 3. Manual copy (agent-agnostic)
-
-Pick a skill folder under `skills/` and copy it into the directory your agent
-reads skills from. For Claude Code, that's `.claude/skills/` in the project or
-`~/.claude/skills/` globally; for other clients, check their documentation.
-
-```bash
-# Per-project (Claude Code)
-mkdir -p my-project/.claude/skills
-cp -R skills/interactive-course my-project/.claude/skills/
-cp -R skills/commit             my-project/.claude/skills/
-
-# Or globally for your user (Claude Code)
-mkdir -p ~/.claude/skills
-cp -R skills/interactive-course ~/.claude/skills/
-cp -R skills/commit             ~/.claude/skills/
-```
-
-Then ask the agent something the skill is designed for — e.g. *"create an
-interactive crash course on X"* or *"write a commit message for these
-changes"* — and the matching skill activates.
-
-## Run the demo locally
-
-ES modules don't work over `file://`, so the demo needs a tiny HTTP server.
-
-**With Python** — from the repo root:
-
-```bash
-cd skills/interactive-course
-python3 -m http.server 8000
-# open http://localhost:8000/
-```
-
-**With VS Code** — install the [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer)
-extension, open `skills/interactive-course/index.html`, then click **Go Live**
-in the status bar (or right-click the file → *Open with Live Server*). Live
-Server starts on `http://127.0.0.1:5500/` and auto-reloads on save.
-
-The catalog page is `skills/interactive-course/index.html`. The example course
-lives at `skills/interactive-course/courses/example-course/`.
-
-## Repo layout
+With Claude Code, add the marketplace once, then choose a plugin:
 
 ```text
-agent-skills/                      ← repo root
-├── .claude-plugin/                ← makes the repo installable as a Claude Code plugin
-│   ├── marketplace.json           ← 1 plugin, source "." (the repo itself)
-│   └── plugin.json
-├── README.md / README_FR.md
-├── LICENSE
-├── .gitignore
-└── skills/                        ← all skills live here (found by the skills CLI *and* the plugin)
-    ├── commit/                    ← commit-message skill (single SKILL.md)
-    └── interactive-course/        ← course-authoring skill, self-contained
-        ├── SKILL.md               ← what the agent reads
-        ├── references/            ← deeper docs referenced from SKILL.md
-        ├── shared/                ← the rendering engine (CSS, JS, strings)
-        ├── courses/
-        │   ├── _template/         ← skeleton consumers copy when authoring a course
-        │   └── example-course/    ← Git Basics demo
-        └── index.html             ← live catalog landing page
+/plugin marketplace add francky-d/agent-skills
+/plugin install interactive-course@francky-d
 ```
 
-`skills/interactive-course/` is fully self-contained: SKILL.md tells Claude to
-copy `shared/` and `courses/_template/` into the consumer's project the first
-time it creates a course, so the template's `../../shared/...` imports resolve
-from `<project>/courses/<slug>/`.
+For the commit helper, use `/plugin install commit@francky-d` instead.
+The marketplace lists independent plugins; adding it does not install every skill.
 
-## License
+You can also copy only `skills/interactive-course/` or only `skills/commit/`
+into the skill directory supported by your agent. For example, copy the selected
+folder into a project's `.claude/skills/` for Claude Code. There is no shared
+runtime between the two skills.
 
-MIT © 2026 Franck Djacoto. See [LICENSE](./LICENSE).
+**Previous combined plugin:** if you installed `agent-skills@francky-d`, it has
+been replaced by the two individual plugins. Uninstall that combined plugin and
+install only the individual plugins you want; existing generated courses are
+separate project files and are not removed by uninstalling the skill.
+
+## Individual archives
+
+The manual **Package individual skills** workflow produces separate
+`interactive-course.zip` and `commit.zip` downloads, without publishing a release.
+Each archive contains only its own self-contained skill folder. Or build them
+locally with the Python standard library:
+
+```sh
+python3 scripts/package-skills.py
+```
+
+Archives are written to `dist/` (ignored by Git). Extract the archive you need
+and place its skill folder where your agent discovers skills.
+
+## Example prompts for interactive-course
+
+The skill reproduces a teaching method, not the author's course catalogue.
+Use your own subject and running project, or ask the agent to propose one.
+
+> **Start from zero:** Teach me music theory with everyday analogies, simple
+> diagrams, short exercises and explained quizzes. I want to compose a melody.
+
+> **Transfer a known skill:** I develop in PHP. Teach me Go by comparing types,
+> interfaces and error handling, including where my existing habits do not apply.
+> Propose an original command-line project and a progressive course outline.
+
+> **Use a familiar analogy:** Explain the journey of a web request through parcel
+> delivery. Show where the analogy breaks down and animate the exchanges only
+> when it helps understanding.
+
+> **Learn a practical subject:** Teach me to build a monthly budget through
+> envelopes for different expenses, using fictional figures and guided exercises.
+
+> **Create my platform:** Build a gardening learning platform for beginners.
+> Propose courses, a learning path and an optional vegetable-garden project.
+> Include a catalogue, quizzes and local progress, without keeping demo courses.
+
+The [full prompt gallery](skills/interactive-course/README.md) also covers
+photography, cooking, Symfony from Laravel, simulations and maintaining a course.
+A platform is static, with browser-local progress: no accounts or payment system.
+
+## Try the course demo
+
+Serve `skills/interactive-course/` over HTTP with a local static server. Open
+its `index.html` for the platform or `courses/example-course/` for Git Basics.
+The demo is replaceable; generated courses may cover any subject.
+
+## Repository structure
+
+```text
+agent-skills/
+├── .claude-plugin/marketplace.json  # lists two independent plugins
+├── skills/
+│   ├── interactive-course/
+│   │   ├── .claude-plugin/plugin.json
+│   │   ├── SKILL.md, README.md, README_FR.md, LICENSE
+│   │   ├── shared/                 # bundled course engine
+│   │   ├── site/                   # example settings and data to replace
+│   │   ├── courses/                # template and replaceable demo
+│   │   ├── scripts/, references/
+│   │   └── engine.version.json
+│   └── commit/
+│       ├── .claude-plugin/plugin.json
+│       └── SKILL.md, README.md, LICENSE
+└── scripts/package-skills.py
+```
+
+## Maintaining the course skill
+
+`My-courses` is the development source; this repository distributes the exported
+skill. Engine changes are made upstream and exported, not patched independently
+here. Each bundle records its source commit, content hash and whether the source
+had local changes. Regenerate from a committed source before publishing a release.
+
+CI checks the bundle and its examples. The manual **Compare with course skill
+upstream** workflow reports differences from an upstream ref separately from
+whether the current bundle is valid. Consumer updates preserve `site/` and courses.
+
+MIT — see [LICENSE](LICENSE).

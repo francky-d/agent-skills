@@ -1,0 +1,27 @@
+name: Package individual skills
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate the course bundle
+        run: node skills/interactive-course/scripts/check-interactive-course-bundle.mjs skills/interactive-course
+      - name: Build independent archives
+        run: python3 scripts/package-skills.py
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/interactive-course.zip
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/commit.zip
+          archive: false
+          if-no-files-found: error

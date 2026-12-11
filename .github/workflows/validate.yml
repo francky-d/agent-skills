@@ -1,0 +1,20 @@
+name: Validate portable skills
+on:
+  push:
+    paths: ['skills/**', '.claude-plugin/**', '.github/workflows/validate.yml']
+  pull_request:
+    paths: ['skills/**', '.claude-plugin/**', '.github/workflows/validate.yml']
+permissions:
+  contents: read
+jobs:
+  portable-course:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate bundle integrity, imports and courses
+        run: node skills/interactive-course/scripts/check-interactive-course-bundle.mjs skills/interactive-course
+      - name: Verify that both skills package independently
+        run: python3 scripts/package-skills.py --output "$RUNNER_TEMP/skill-archives"
