@@ -1,0 +1,184 @@
+/**
+ * Dialogs for the reader's personal lists.
+ *
+ * Loaded by BOTH stacks — the catalogue pages (catalog.css) and the course
+ * reader (index.css) — because "add this course to a list" is offered in both
+ * places. It therefore uses only tokens the two define identically:
+ * --bg, --bg-card, --bg-hover, --border, --text*, --accent, --danger,
+ * --shadow, --transition, --font-display, --font-code.
+ *
+ * Buttons are styled here rather than reusing `.btn`, which only exists on the
+ * catalogue side.
+ */
+
+.modal {
+  /* catalog.css and reset.css both zero every margin, which kills the
+     user-agent `margin: auto` a <dialog> centres itself with. */
+  margin: auto;
+  /* Padding lives on .modal-body so a click reported on the dialog element
+     itself can only be a backdrop click — that is what closes it. */
+  padding: 0;
+  width: min(560px, calc(100vw - 2rem));
+  max-height: min(680px, calc(100vh - 3rem));
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--bg-card);
+  color: var(--text);
+  box-shadow: 0 30px 80px var(--shadow);
+  overflow: hidden;
+}
+/* Flex only once open, so the UA's `dialog:not([open]) { display: none }`
+   still wins while the dialog is closed. */
+.modal[open] { display: flex; }
+.modal::backdrop {
+  background: rgba(8, 10, 20, 0.6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.modal-lede {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.modal-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.modal-input {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+.modal-input::placeholder { color: var(--text-muted); }
+.modal-input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.modal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+.modal-btn:hover { background: var(--bg-hover); border-color: var(--accent); }
+.modal-btn.is-primary {
+  border-color: transparent;
+  background: var(--accent-strong);
+  color: #fff;
+}
+.modal-btn.is-primary:hover { filter: brightness(1.08); }
+.modal-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------- "add this course to a list" rows */
+
+.atl-list {
+  list-style: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -0.5rem;
+  padding: 0 0.5rem;
+}
+.atl-row label {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.5rem;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.atl-row label:hover { background: var(--bg-hover); }
+.atl-row input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.atl-name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.atl-count {
+  font-family: var(--font-code);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.atl-empty {
+  padding: 0.75rem 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+.atl-new {
+  border-top: 1px solid var(--border);
+  padding-top: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+/* The trigger, on a catalogue card and in the course reader alike */
+.save-btn {
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition), background var(--transition);
+}
+.save-btn:hover { color: var(--accent-text); border-color: var(--accent); }
+.save-btn.is-saved { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.save-btn.is-saved svg { fill: currentColor; }
+.save-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

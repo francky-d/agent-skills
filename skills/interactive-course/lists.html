@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title data-i18n="lists_page_title">My lists — My Courses</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233b82f6'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-size='34' fill='white'%3E%25%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./shared/css/catalog.css" />
+<link rel="stylesheet" href="./shared/css/components/lists.css" />
+</head>
+<body data-theme="dark">
+<header>
+  <nav class="nav">
+    <div class="nav-left">
+      <a class="logo" href="index.html" data-i18n="cat_logo">◆ My Courses</a>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" data-i18n="nav_home">Home</a>
+      <a href="dashboard.html" data-i18n="nav_dashboard">Dashboard</a>
+      <a href="paths.html" data-i18n="nav_paths">Paths</a>
+      <a href="courses.html" data-i18n="nav_courses">Courses</a>
+      <a href="#" data-project-link hidden data-i18n="nav_project">Project</a>
+      <a href="lists.html" aria-current="page" data-i18n="nav_lists">My lists</a>
+    </div>
+    <div class="nav-actions">
+      <div class="lang-switch" role="group" aria-label="Switch language">
+        <button type="button" data-lang-switch="en">EN</button>
+        <button type="button" data-lang-switch="fr">FR</button>
+      </div>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙</button>
+    </div>
+  </nav>
+</header>
+
+<section class="page-head">
+  <p class="eyebrow" data-i18n="lists_eyebrow">Your own sequences</p>
+  <h1 data-i18n="lists_h2">My lists</h1>
+  <p class="page-lede" data-i18n="lists_lede">Your own course lists — put together the sequence that fits what you are learning right now.</p>
+</section>
+
+<section class="home-section lists" id="lists" aria-labelledby="listsTitle">
+  <div class="section-head">
+    <div>
+      <h2 id="listsTitle" data-i18n="lists_all">All your lists</h2>
+      <p data-i18n="lists_all_lede">Kept in this browser only — nothing leaves your machine.</p>
+    </div>
+    <button class="btn btn-primary btn-sm" type="button" id="listCreate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      <span data-i18n="lists_create">New list</span>
+    </button>
+  </div>
+
+  <div class="paths-grid lists-grid" id="listsGrid"></div>
+
+  <div class="lists-empty" id="listsEmpty" hidden>
+    <h3 data-i18n="lists_empty_title">No list yet</h3>
+    <p data-i18n="lists_empty_lede">Create one and drop in the courses you want to follow, in your own order.</p>
+    <button class="btn btn-ghost btn-sm" type="button" id="listCreateEmpty" data-i18n="lists_create">New list</button>
+  </div>
+</section>
+
+<section class="home-cta">
+  <h2 data-i18n="lists_cta_h2">Looking for something to add?</h2>
+  <p data-i18n="lists_cta_lede">Every card in the catalogue carries a bookmark button — one click files a course into a list.</p>
+  <a class="btn btn-primary" href="courses.html">
+    <span data-i18n="home_cta_browse">Browse all courses</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+  </a>
+</section>
+
+<p class="ai-notice">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3"/><path d="M12 18v3"/><path d="M5.6 5.6l2.1 2.1"/><path d="M16.3 16.3l2.1 2.1"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="M5.6 18.4l2.1-2.1"/><path d="M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
+  <span data-i18n="ai_notice">Every course on this platform is generated entirely by AI.</span>
+</p>
+
+<script type="module" src="./shared/js/lists-page.js"></script>
+</body>
+</html>

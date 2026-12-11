@@ -1,7 +1,13 @@
 .app {
+  --sidebar-width: 280px;
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: 100vh;
+  transition: grid-template-columns var(--transition);
+}
+
+.app.sidebar-collapsed {
+  grid-template-columns: 0 minmax(0, 1fr);
 }
 
 /* Sidebar ---------------------------------------------------------------- */
@@ -14,6 +20,16 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  min-width: 0;
+  transform: translateX(0);
+  transition: transform var(--transition), visibility var(--transition);
+  container: course-sidebar / inline-size;
+}
+
+.app.sidebar-collapsed .sidebar {
+  transform: translateX(-100%);
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .sidebar-header {
@@ -25,15 +41,14 @@
   gap: var(--space-3);
 }
 
+.sidebar-header > div:first-child { min-width: 0; }
+
 .sidebar-title {
   font-family: var(--font-display);
   font-size: 1.05rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  background: linear-gradient(135deg, var(--accent), var(--secondary));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--text);
   line-height: 1.2;
 }
 
@@ -46,7 +61,25 @@
   gap: 0.25rem;
   margin-top: 0.4rem;
 }
-.sidebar-back:hover { color: var(--accent); }
+.sidebar-back:hover { color: var(--accent-text); }
+
+/* Link to the Tribu reference page, under "back to courses" (course.js). */
+.sidebar-project {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-text);
+  text-decoration: none;
+  margin-top: 0.3rem;
+}
+.sidebar-project:hover { text-decoration: underline; }
+
+/* Reference page (projects/example/): the course layout without progress. */
+.app.is-reference .nav-status,
+.app.is-reference .progress-bar { display: none; }
+
+/* A link to `#id` inside a chapter (`…/projects/example/#m2`) lands with some air. */
+.chapter [id] { scroll-margin-top: 1.5rem; }
 
 .sidebar-nav {
   flex: 1;
@@ -69,7 +102,7 @@
 .nav-link:hover { background: var(--bg-hover); color: var(--text); }
 .nav-link.active {
   background: color-mix(in srgb, var(--accent) 15%, transparent);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 .nav-link .nav-num {
@@ -78,7 +111,7 @@
   color: var(--text-muted);
   flex-shrink: 0;
 }
-.nav-link.active .nav-num { color: var(--accent); }
+.nav-link.active .nav-num { color: var(--accent-text); }
 
 /* Chapter title acts as the navigation trigger; fills the remaining width. */
 .nav-link-trigger {
@@ -183,14 +216,49 @@
   pointer-events: none;
 }
 
+.sidebar-progress {
+  padding: var(--space-4) var(--space-5) 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.sidebar-progress-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-family: var(--font-code, monospace);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.sidebar-progress-text { color: var(--text-muted); }
+.sidebar-progress-pct { color: var(--text); font-weight: 700; }
+.sidebar-progress.is-complete .sidebar-progress-pct { color: var(--success); }
+.sidebar-progress-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+.sidebar-progress-bar i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+/* Sits directly under .sidebar-progress, which already draws the separator */
 .sidebar-footer {
   padding: var(--space-4) var(--space-5);
-  border-top: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
 }
+.sidebar-progress[hidden] + .sidebar-footer { border-top: 1px solid var(--border); }
 
 .sidebar-reset {
   display: inline-flex;
@@ -218,6 +286,45 @@
   color: var(--danger);
 }
 
+.sidebar-resizer {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 9px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.sidebar-resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 2px;
+  background: transparent;
+  transition: background var(--transition), width var(--transition);
+}
+
+.sidebar-resizer:hover::after,
+.sidebar-resizer:focus-visible::after,
+.sidebar-resizer.is-resizing::after {
+  width: 3px;
+  background: var(--accent);
+}
+
+.sidebar-resizer:focus-visible {
+  outline: none;
+}
+
+.sidebar-is-resizing,
+.sidebar-is-resizing * {
+  cursor: ew-resize !important;
+  user-select: none !important;
+}
+
 /* Main ------------------------------------------------------------------- */
 .main {
   display: flex;
@@ -236,7 +343,7 @@
 .progress-bar-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, var(--accent), var(--secondary));
+  background: var(--accent);
   transition: width 0.3s ease;
 }
 
@@ -262,7 +369,7 @@
   font-family: var(--font-code);
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   margin-bottom: var(--space-2);
@@ -347,6 +454,96 @@
   flex-shrink: 0;
 }
 
+/* Matches the collapse button next to it; the rest comes from components/lists.css */
+.sidebar-save {
+  width: 32px;
+  height: 36px;
+}
+.sidebar-save svg { width: 15px; height: 15px; }
+
+.sidebar-collapse-btn {
+  width: 32px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: color var(--transition), border-color var(--transition),
+    background var(--transition);
+}
+
+.sidebar-collapse-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.sidebar-collapse-btn:hover {
+  color: var(--accent-text);
+  border-color: var(--accent);
+  background: var(--bg-hover);
+}
+
+.sidebar-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.sidebar-updated {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  max-width: 8.5rem;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  line-height: 1.35;
+  text-align: right;
+}
+
+.sidebar-updated svg {
+  width: 12px;
+  height: 12px;
+  margin-top: 0.08rem;
+  flex-shrink: 0;
+}
+
+/* Narrow sidebar: the header stacks so the course title keeps a full line.
+ *
+ * Container queries carry no specificity bonus, so this block MUST stay after
+ * the .sidebar-tools / .sidebar-updated rules it overrides — moved up, every
+ * declaration here silently loses to them.
+ */
+@container course-sidebar (max-width: 340px) {
+  .sidebar-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sidebar-tools {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    /* The buttons take ~190 px; the date drops to a full-width line of its own
+       rather than being squeezed into what is left of a 280 px sidebar. */
+    flex-wrap: wrap;
+    row-gap: 0.35rem;
+  }
+
+  .sidebar-updated {
+    flex: 1 0 100%;
+    max-width: none;
+    text-align: left;
+    justify-content: flex-start;
+  }
+}
+
 /* Language switch -------------------------------------------------------- */
 .lang-switch {
   display: inline-flex;
@@ -372,7 +569,7 @@
 .lang-switch button:hover { color: var(--text); background: var(--bg-hover); }
 .lang-switch button[aria-current="true"] {
   background: color-mix(in srgb, var(--accent) 15%, transparent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Theme toggle ----------------------------------------------------------- */
@@ -404,3 +601,5 @@
   align-items: center;
   justify-content: center;
 }
+
+.menu-btn[data-sidebar-collapsed="true"] { display: grid; }

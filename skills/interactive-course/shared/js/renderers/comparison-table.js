@@ -32,5 +32,10 @@ export default function renderComparisonTable(block) {
   });
   table.appendChild(tbody);
 
-  return table;
+  // A table wider than a phone scrolls sideways inside this wrapper instead of being
+  // clipped by the chapter column (which hides horizontal overflow).
+  const wrap = document.createElement('div');
+  wrap.className = 'comparison-table-wrap';
+  wrap.appendChild(table);
+  return wrap;
 }

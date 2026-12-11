@@ -7,6 +7,7 @@ export default {
   title: 'Template Course',
   lang: 'en',
   duration: '~10 minutes',
+  lastUpdated: '2026-07-24',
   theme: { accent: '#3b82f6', secondary: '#22d3ee' },
   chapters: [intro, sample, closing],
 };

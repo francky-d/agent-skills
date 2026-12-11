@@ -1,3 +1,4 @@
+import { SITE } from './site-config.js';
 import en from '../strings/en.js';
 import fr from '../strings/fr.js';
 import { getLang as detectLang, setLang, pickLang } from './lang.js';
@@ -17,7 +18,7 @@ export function getLanguage() {
 }
 
 export function t(key, fallback = key) {
-  return current[key] ?? fallback;
+  return SITE.strings?.[currentLang]?.[key] ?? current[key] ?? fallback;
 }
 
 export { detectLang, setLang, pickLang };

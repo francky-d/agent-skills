@@ -24,6 +24,9 @@ const LANGUAGES = {
   yml: yamlRules(),
   json: jsonRules(),
   html: htmlRules(),
+  xml: htmlRules(),
+  java: javaRules(),
+  properties: iniRules(),
   vue: vueRules(),
   css: cssRules(),
   sql: sqlRules(),
@@ -48,6 +51,8 @@ const LANGUAGES = {
   c: cRules(),
   cpp: cRules({ cpp: true }),
   'c++': cRules({ cpp: true }),
+  rust: rustRules(),
+  rs: rustRules(),
 };
 
 export function highlight(code, lang) {
@@ -322,6 +327,42 @@ function goRules() {
   ];
 }
 
+// Java. Annotations (@RestController, @Transactional) are the most visually
+// load-bearing token in Spring code, so they get their own colour and are
+// matched before the PascalCase type rule would swallow the name.
+function javaRules() {
+  const kw = [
+    'abstract', 'assert', 'break', 'case', 'catch', 'class', 'const', 'continue',
+    'default', 'do', 'else', 'enum', 'extends', 'final', 'finally', 'for', 'goto',
+    'if', 'implements', 'import', 'instanceof', 'interface', 'native', 'new',
+    'package', 'permits', 'private', 'protected', 'public', 'record', 'return',
+    'sealed', 'static', 'strictfp', 'super', 'switch', 'synchronized', 'this',
+    'throw', 'throws', 'transient', 'try', 'var', 'volatile', 'while', 'yield',
+    'true', 'false', 'null',
+  ];
+  const types = [
+    'boolean', 'byte', 'char', 'double', 'float', 'int', 'long', 'short', 'void',
+  ];
+  return [
+    { regex: /\/\*[\s\S]*?\*\//g, cls: 'cm' },
+    { regex: /\/\/[^\n]*/g, cls: 'cm' },
+    // Text block (""" … """) must be tried before the plain string rule.
+    { regex: /"""[\s\S]*?"""/g, cls: 'st' },
+    { regex: /"(?:\\.|[^"\\\n])*"/g, cls: 'st' },
+    { regex: /'(?:\\(?:[btnfr0's"\\]|u[0-9A-Fa-f]{4})|[^'\\\n])'/g, cls: 'st' },
+    // Annotations, including fully-qualified ones (@jakarta.persistence.Id).
+    { regex: /@[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*/g, cls: 'vr' },
+    { regex: new RegExp(`\\b(${kw.join('|')})\\b`, 'g'), cls: 'kw' },
+    { regex: new RegExp(`\\b(${types.join('|')})\\b`, 'g'), cls: 'ty' },
+    { regex: /\b0[xXbB][0-9A-Fa-f_]+[lL]?\b/g, cls: 'nu' },
+    { regex: /\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[dDfFlL]?\b/g, cls: 'nu' },
+    // PascalCase identifiers read as types (String, TicketRepository, UUID).
+    { regex: /\b([A-Z][A-Za-z0-9_]*)\b/g, cls: 'ty' },
+    { regex: /\b([a-z_]\w*)\s*(?=\()/g, cls: 'fn' },
+    { regex: /[+\-*/%=<>!&|^~?:]+/g, cls: 'op' },
+  ];
+}
+
 function cRules({ cpp = false } = {}) {
   const kw = [
     'auto', 'break', 'case', 'continue', 'default', 'do', 'else',
@@ -371,6 +412,44 @@ function cRules({ cpp = false } = {}) {
     { regex: /\b([A-Za-z_]\w*_t)\b/g, cls: 'ty' },
     { regex: /\b([A-Z][A-Z0-9_]*)\b/g, cls: 'ty' },
     { regex: /\b([a-z_][\w]*)\s*(?=\()/g, cls: 'fn' },
+    { regex: /[+\-*/%=<>!&|^~?:]+/g, cls: 'op' },
+  ];
+}
+
+function rustRules() {
+  const kw = [
+    'as', 'async', 'await', 'break', 'const', 'continue', 'crate', 'dyn', 'else',
+    'enum', 'extern', 'fn', 'for', 'if', 'impl', 'in', 'let', 'loop', 'match',
+    'mod', 'move', 'mut', 'pub', 'ref', 'return', 'self', 'Self', 'static',
+    'struct', 'super', 'trait', 'type', 'union', 'unsafe', 'use', 'where', 'while',
+    'true', 'false',
+  ];
+  const types = [
+    'bool', 'char', 'str', 'f32', 'f64',
+    'i8', 'i16', 'i32', 'i64', 'i128', 'isize',
+    'u8', 'u16', 'u32', 'u64', 'u128', 'usize',
+  ];
+  return [
+    // Doc comments and line comments.
+    { regex: /\/\/[^\n]*/g, cls: 'cm' },
+    { regex: /\/\*[\s\S]*?\*\//g, cls: 'cm' },
+    // Attributes: #[derive(Debug)], #![forbid(unsafe_code)].
+    { regex: /#!?\[[^\]\n]*\]/g, cls: 'vr' },
+    // Raw strings r"…", r#"…"#, byte strings b"…".
+    { regex: /\bb?r(#*)"[\s\S]*?"\1/g, cls: 'st' },
+    { regex: /b?"(?:\\.|[^"\\])*"/g, cls: 'st' },
+    // Char literal before lifetime: 'x', '\n', '\u{1F600}'.
+    { regex: /b?'(?:\\(?:[nrt\\'"0]|x[0-9A-Fa-f]{2}|u\{[0-9A-Fa-f]{1,6}\})|[^'\\\n])'/g, cls: 'st' },
+    // Lifetimes and labels: 'a, 'static, 'outer.
+    { regex: /'[A-Za-z_]\w*\b/g, cls: 'ty' },
+    // Macro invocations: println!, vec!, matches!.
+    { regex: /\b([a-z_]\w*!)(?=\s*[([{])/g, cls: 'fn' },
+    { regex: new RegExp(`\\b(${kw.join('|')})\\b`, 'g'), cls: 'kw' },
+    { regex: new RegExp(`\\b(${types.join('|')})\\b`, 'g'), cls: 'ty' },
+    { regex: /\b0[xob][0-9A-Fa-f_]+(?:[iu](?:8|16|32|64|128|size))?\b/g, cls: 'nu' },
+    { regex: /\b\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?(?:[iu](?:8|16|32|64|128|size)|f32|f64)?\b/g, cls: 'nu' },
+    { regex: /\b([A-Z][A-Za-z0-9_]*)\b/g, cls: 'ty' },
+    { regex: /\b([a-z_][\w]*)\s*(?=\(|::<)/g, cls: 'fn' },
     { regex: /[+\-*/%=<>!&|^~?:]+/g, cls: 'op' },
   ];
 }

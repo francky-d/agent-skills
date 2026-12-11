@@ -1,0 +1,109 @@
+/* The "wall" block — the concrete defect that opens a Just-In-Time chapter.
+   Amber rather than red: a wall is friction to work through, not an error to
+   panic about. Label colours are mixed with --text so they clear WCAG AA in
+   both themes — a raw --warning would sit around 2:1 on white. */
+.wall {
+  background: color-mix(in srgb, var(--warning) 9%, var(--bg-card));
+  border-left: 4px solid var(--warning);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  margin: var(--space-5) 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.wall-icon {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.wall-body { min-width: 0; }
+
+.wall-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.wall-label {
+  font-family: var(--font-code);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--warning) 45%, var(--text));
+}
+
+.wall-milestone {
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.12rem 0.45rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--warning) 22%, var(--bg-card));
+  color: color-mix(in srgb, var(--warning) 50%, var(--text));
+  border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+}
+
+.wall-symptom p { margin-bottom: var(--space-2); max-width: none; }
+.wall-symptom p:last-child { margin-bottom: 0; }
+.wall-symptom > *:last-child { margin-bottom: 0; }
+
+.wall-endpoint,
+.wall-known {
+  margin: var(--space-3) 0 0;
+  max-width: none;
+  font-size: 0.92rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.wall-endpoint-label,
+.wall-known-label {
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.wall-unlocks { margin-top: var(--space-4); }
+
+.wall-unlocks-label {
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.wall-unlocks ul {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+.wall-unlocks li { margin-bottom: var(--space-1); }
+.wall-unlocks li:last-child { margin-bottom: 0; }
+
+@media (max-width: 600px) {
+  .wall {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+}
+
+/* Badge turned into links to the configured project reference page (course.js). */
+.wall-milestone .milestone-link { color: inherit; text-decoration: none; }
+.wall-milestone .milestone-link:hover,
+.wall-milestone .milestone-link:focus-visible { text-decoration: underline; }

@@ -4,10 +4,17 @@
     --font-display: 'Playfair Display', Georgia, serif;
     --accent: #3b82f6;
     --accent-light: #60a5fa;
+    /* Accent for text and glyphs. --accent itself only reaches 3.68:1 on a
+       light card; these two clear 6.6:1 on the surfaces they land on. */
+    --accent-text: #60a5fa;
+    /* Filled surfaces carrying white text: --accent only reaches 3.68:1
+       against #fff, this clears 5.17:1. Same value in both themes. */
+    --accent-strong: #2563eb;
     --cyan: #22d3ee;
     --green: #10b981;
     --orange: #f59e0b;
     --pink: #ec4899;
+    --danger: #ef4444;
     --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --catalog-page-max: 1800px;
     --catalog-page-padding: clamp(1.25rem, 3vw, 3rem);
@@ -24,6 +31,7 @@
   }
 
   [data-theme="light"] {
+    --accent-text: #1d4ed8;
     --bg: #f8f9fa;
     --bg-card: #ffffff;
     --bg-hover: #f1f3f5;
@@ -49,25 +57,6 @@
     transition: background var(--transition), color var(--transition);
   }
 
-  /* Animated background gradient */
-  .bg-gradient {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background:
-      radial-gradient(ellipse 800px 500px at 10% 0%, rgba(99,102,241,0.15), transparent 60%),
-      radial-gradient(ellipse 700px 400px at 90% 20%, rgba(236,72,153,0.12), transparent 60%),
-      radial-gradient(ellipse 600px 400px at 50% 100%, rgba(34,211,238,0.10), transparent 60%);
-    pointer-events: none;
-  }
-
-  [data-theme="light"] .bg-gradient {
-    background:
-      radial-gradient(ellipse 800px 500px at 10% 0%, rgba(99,102,241,0.08), transparent 60%),
-      radial-gradient(ellipse 700px 400px at 90% 20%, rgba(236,72,153,0.06), transparent 60%),
-      radial-gradient(ellipse 600px 400px at 50% 100%, rgba(34,211,238,0.05), transparent 60%);
-  }
-
   /* Header */
   header {
     position: sticky;
@@ -88,18 +77,70 @@
     align-items: center;
   }
 
+  .nav-left { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+
   .logo {
     font-family: var(--font-display);
     font-weight: 900;
     font-size: 1.4rem;
-    background: linear-gradient(135deg, var(--accent), var(--pink));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--text);
     letter-spacing: -0.02em;
+    text-decoration: none;
+    white-space: nowrap;
   }
+  a.logo:hover { opacity: 0.85; }
 
   .nav-actions { display: flex; gap: 0.6rem; align-items: center; }
+
+  /* A sibling of .nav-left and .nav-actions, not a child of either — so it can
+     drop to a row of its own once the header gets narrow. */
+  .nav-links { display: flex; align-items: center; gap: 0.25rem; min-width: 0; }
+  .nav-links a {
+    padding: 0.45rem 0.8rem;
+    border-radius: 9px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color var(--transition), background var(--transition);
+  }
+  .nav-links a:hover { color: var(--text); background: var(--bg-hover); }
+  .nav-links a[aria-current="page"] {
+    color: var(--text);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.85rem 1.5rem;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .btn svg { width: 17px; height: 17px; }
+  .btn-primary {
+    background: var(--accent-strong);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px var(--shadow);
+  }
+  .btn-ghost {
+    background: var(--bg-card);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .btn-ghost:hover { border-color: var(--accent); background: var(--bg-hover); }
+  .btn-sm { padding: 0.6rem 1.1rem; font-size: 0.88rem; border-radius: 10px; }
 
   .lang-switch {
     display: inline-flex;
@@ -125,7 +166,7 @@
   .lang-switch button:hover { color: var(--text); background: var(--bg-hover); }
   .lang-switch button[aria-current="true"] {
     background: color-mix(in srgb, var(--accent) 18%, transparent);
-    color: var(--accent);
+    color: var(--accent-text);
   }
 
   .theme-toggle {
@@ -172,7 +213,6 @@
   .hero-badge .dot {
     width: 6px; height: 6px; border-radius: 50%;
     background: var(--green);
-    box-shadow: 0 0 12px var(--green);
     animation: pulse 2s ease-in-out infinite;
   }
   @keyframes pulse {
@@ -188,18 +228,20 @@
     letter-spacing: -0.03em;
     margin-bottom: 1.5rem;
   }
-  .hero h1 .gradient {
-    background: linear-gradient(135deg, var(--accent) 0%, var(--pink) 50%, var(--cyan) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
+  .hero h1 .gradient { color: var(--accent-text); }
 
   .hero p {
     font-size: clamp(1.05rem, 2vw, 1.25rem);
     color: var(--text-secondary);
     max-width: 720px;
-    margin: 0 auto 2.5rem;
+    margin: 0 auto 2.25rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
   }
 
   .hero-stats {
@@ -207,7 +249,7 @@
     justify-content: center;
     gap: 3rem;
     flex-wrap: wrap;
-    margin-top: 2.5rem;
+    margin-top: 3rem;
   }
   .stat {
     text-align: center;
@@ -216,10 +258,7 @@
     font-family: var(--font-display);
     font-size: 2.5rem;
     font-weight: 900;
-    background: linear-gradient(135deg, var(--accent), var(--cyan));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--text);
     line-height: 1;
   }
   .stat-label {
@@ -230,96 +269,786 @@
     margin-top: 0.5rem;
   }
 
-  /* Pareto Pledge band */
-  .pareto {
+  /* Home sections (resume, paths, subjects) */
+  .home-section {
     max-width: var(--catalog-page-max);
     margin: 0 auto;
-    padding: 1rem var(--catalog-page-padding) 0;
+    padding: 3.5rem var(--catalog-page-padding) 0;
+    scroll-margin-top: calc(var(--catalog-header-height) + 1rem);
   }
-  .pareto-card {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--orange) 14%, var(--bg-card)), color-mix(in srgb, var(--accent) 10%, var(--bg-card)));
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.75rem;
+  }
+  .section-head h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.6vw, 1.9rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.4rem;
+  }
+  .section-head p {
+    color: var(--text-secondary);
+    font-size: 0.98rem;
+    max-width: 760px;
+  }
+  .section-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--accent-text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: gap var(--transition);
+  }
+  .section-link:hover { gap: 0.7rem; }
+  .section-link svg { width: 15px; height: 15px; }
+
+  /* Learning paths */
+  .paths {
+    max-width: var(--catalog-page-max);
+    margin: 0 auto;
+    padding: 0 var(--catalog-page-padding);
+  }
+  .paths-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+    gap: 1.5rem;
+    /* Each card keeps its own height, so expanding one never stretches its row */
+    align-items: start;
+  }
+
+  .path-card {
+    background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 22px;
-    padding: 2rem 2rem;
+    border-radius: 20px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  .path-card:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    box-shadow: 0 16px 44px var(--shadow);
+  }
+  .path-card.is-complete {
+    border-color: color-mix(in srgb, var(--green) 45%, var(--border));
+  }
+
+  .path-head {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 1.75rem;
-    align-items: center;
-    position: relative;
-    overflow: hidden;
+    gap: 1rem;
+    align-items: start;
   }
-  .pareto-card::before {
-    content: '';
-    position: absolute;
-    top: -40%;
-    right: -10%;
-    width: 380px;
-    height: 380px;
-    background: radial-gradient(circle, color-mix(in srgb, var(--orange) 30%, transparent), transparent 70%);
-    pointer-events: none;
-  }
-  .pareto-mark {
-    width: 96px;
-    height: 96px;
-    border-radius: 22px;
-    background: linear-gradient(135deg, var(--orange), var(--pink));
+  .path-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: var(--path-from, var(--accent));
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    box-shadow: 0 12px 32px color-mix(in srgb, var(--orange) 35%, transparent);
-    position: relative;
   }
-  .pareto-mark .pct {
+  .path-icon svg { width: 28px; height: 28px; color: white; }
+  .path-head h3 {
     font-family: var(--font-display);
-    font-weight: 900;
-    color: white;
-    line-height: 1;
-    text-align: center;
-  }
-  .pareto-mark .pct-big { font-size: 1.5rem; }
-  .pareto-mark .pct-slash { opacity: 0.6; font-size: 0.9rem; margin: 0 0.15rem; }
-  .pareto-content { position: relative; z-index: 1; }
-  .pareto-content h2 {
-    font-family: var(--font-display);
-    font-size: clamp(1.3rem, 2.4vw, 1.65rem);
-    font-weight: 800;
-    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.25;
     letter-spacing: -0.01em;
+    margin-bottom: 0.35rem;
   }
-  .pareto-content h2 .accent {
-    background: linear-gradient(135deg, var(--orange), var(--pink));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  .pareto-content p {
+  .path-head p {
     color: var(--text-secondary);
-    font-size: 0.98rem;
-    margin-bottom: 1rem;
-    max-width: 760px;
+    font-size: 0.9rem;
+    line-height: 1.55;
   }
-  .pareto-pillars {
+
+  /* Pushed down so progress bars and toggles line up across a row of cards */
+  .path-progress { display: flex; flex-direction: column; gap: 0.5rem; margin-top: auto; }
+  .path-progress-line {
     display: flex;
-    gap: 0.75rem;
+    align-items: baseline;
+    gap: 0.5rem;
     flex-wrap: wrap;
+    font-size: 0.82rem;
+    color: var(--text-muted);
   }
-  .pillar {
+  .path-progress-text { font-weight: 600; color: var(--text-secondary); }
+  .path-card.is-complete .path-progress-text { color: var(--green); }
+  .path-progress-pct {
+    font-family: var(--font-code);
+    font-weight: 700;
+    color: var(--text);
+  }
+  .path-progress-pct::before { content: '·'; margin-right: 0.5rem; color: var(--text-muted); }
+  /* Pushed right whatever the percentage's width, so hours stay column-aligned */
+  .path-hours { margin-left: auto; }
+  .path-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text-muted) 22%, transparent);
+    overflow: hidden;
+  }
+  .path-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width var(--transition);
+  }
+
+  /* The card's primary action: open the step the reader is on */
+  .path-cta {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.1rem;
+    border-radius: 11px;
+    background: var(--accent-strong);
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: gap var(--transition), transform var(--transition), box-shadow var(--transition);
+  }
+  .path-cta svg { width: 15px; height: 15px; }
+  .path-cta:hover {
+    gap: 0.8rem;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px var(--shadow);
+  }
+  .path-cta:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .path-steps-wrap > summary {
+    cursor: pointer;
+    list-style: none;
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.4rem 0.85rem;
-    background: var(--bg);
-    border: 1px solid var(--border);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--accent-text);
+    padding: 0.2rem 0;
+  }
+  .path-steps-wrap > summary::-webkit-details-marker { display: none; }
+  .path-steps-wrap > summary::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg) translate(-2px, -2px);
+    transition: transform var(--transition);
+  }
+  .path-steps-wrap[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+  .path-steps-wrap > summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  .path-steps {
+    list-style: none;
+    margin-top: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .path-step {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.7rem;
+    align-items: baseline;
+    padding: 0.45rem 0.5rem;
+    border-radius: 10px;
+    transition: background var(--transition);
+  }
+  .path-step:hover { background: var(--bg-hover); }
+  .path-step-num {
+    width: 22px;
+    height: 22px;
     border-radius: 999px;
+    display: grid;
+    place-items: center;
+    align-self: center;
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-family: var(--font-code);
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .path-step.is-progress .path-step-num {
+    border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+    color: var(--accent-text);
+  }
+  .path-step.is-done .path-step-num {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+  .path-step-num svg { width: 12px; height: 12px; }
+
+  /* Each course's own completion, under its meta line */
+  .path-step-gauge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+  }
+  .path-step-bar {
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text-muted) 22%, transparent);
+    overflow: hidden;
+  }
+  .path-step-bar-fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    transition: width var(--transition);
+  }
+  .path-step.is-done .path-step-bar-fill { background: var(--green); }
+  .path-step-pct {
+    min-width: 2.6rem;
+    text-align: right;
+    font-family: var(--font-code);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .path-step.is-progress .path-step-pct { color: var(--text); }
+  .path-step.is-done .path-step-pct { color: var(--green); }
+  .path-step a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .path-step a:hover { color: var(--accent-text); text-decoration: underline; }
+  .path-step.is-done a { color: var(--text-secondary); }
+  .path-step-meta {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 0.1rem;
+  }
+
+  /* Personal lists — the same card, plus the controls that edit it */
+  .lists .paths-grid:empty { display: none; }
+
+  .path-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .path-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color var(--transition), border-color var(--transition), background var(--transition);
+  }
+  .path-action svg { width: 13px; height: 13px; }
+  .path-action:hover {
+    background: var(--bg-hover);
+    border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+    color: var(--text);
+  }
+  .path-action.is-primary {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    color: var(--accent-text);
+  }
+  .path-action.is-icon { padding: 0.4rem; }
+  .path-action.is-danger:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* lists.html: every card the same size, four courses in view, the rest
+     scrolls inside the card. Steps get one fixed height (title cut at two
+     lines), so "four" holds whatever the titles' length. */
+  .lists-grid {
+    /* 1fr rows all take the tallest row's height, so a card on the last row
+       (an empty list, say) matches the others too. */
+    grid-auto-rows: 1fr;
+    align-items: stretch;
+    /* 106 px measured at a 16 px root: padding, two title lines, meta, gauge.
+       Every part is sized in rem, so this scales with the reader's font size. */
+    --list-step-h: 6.65rem;
+  }
+  /* Nothing to line up under an empty list: keep its label under the buttons
+     and give the room left to a large "add courses" target. */
+  .lists-grid .list-card.is-empty .path-progress { margin-top: 0; }
+  .list-empty-slot {
+    flex: 1;
+    min-height: 6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px dashed color-mix(in srgb, var(--accent) 40%, var(--border));
+    border-radius: 14px;
+    background: transparent;
+    color: var(--accent-text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition);
+  }
+  .list-empty-slot svg { width: 16px; height: 16px; }
+  .list-empty-slot:hover {
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+    border-color: var(--accent);
+  }
+  .list-empty-slot:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .lists-grid .path-steps {
+    height: calc(4 * var(--list-step-h) + 3 * 0.15rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    /* Without it a classic scrollbar keeps a white track on the dark theme */
+    scrollbar-color: color-mix(in srgb, var(--text-muted) 45%, transparent) transparent;
+    /* Classic scrollbars take room: reserve it on every card so the columns
+       of buttons line up whether a card scrolls or not. */
+    scrollbar-gutter: stable;
+    /* Scroll shadows: the two "local" covers ride with the content and hide
+       the "scroll" shadows once an end is reached. */
+    background:
+      linear-gradient(var(--bg-card) 30%, transparent) center top / 100% 2.5rem no-repeat local,
+      linear-gradient(transparent, var(--bg-card) 70%) center bottom / 100% 2.5rem no-repeat local,
+      radial-gradient(farthest-side at 50% 0, var(--shadow), transparent) center top / 100% 0.75rem no-repeat scroll,
+      radial-gradient(farthest-side at 50% 100%, var(--shadow), transparent) center bottom / 100% 0.75rem no-repeat scroll;
+  }
+  .lists-grid .path-step {
+    height: var(--list-step-h);
+    align-items: center;
+  }
+  .lists-grid .path-step a {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* Moving lists, kanban-style: grab a card by its head or its grip
+     (shared/js/sortable-grid.js). Only on lists.html, and only from two lists. */
+  .paths-grid.is-sortable .list-card .path-head,
+  .list-card.is-ghost .path-head {
+    grid-template-columns: auto 1fr auto;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .list-grip {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin: -4px -8px 0 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: grab;
+    /* A finger on the grip drags the card; anywhere else it scrolls the page. */
+    touch-action: none;
+    transition: color var(--transition), background var(--transition);
+  }
+  .list-grip svg { width: 18px; height: 18px; }
+  .list-grip:hover { background: var(--bg-hover); color: var(--text); }
+  .list-grip:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* The slot the card will land in */
+  .list-card.is-drag-source {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+    box-shadow: none;
+  }
+  .list-card.is-drag-source > * { visibility: hidden; }
+
+  /* What follows the pointer */
+  .list-card.is-ghost {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    margin: 0;
+    pointer-events: none;
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+    box-shadow: 0 24px 60px var(--shadow);
+    will-change: transform;
+  }
+  html.is-sorting,
+  html.is-sorting * {
+    cursor: grabbing !important;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Read out after a move; never shown */
+  .lists-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Third column for the reorder / remove controls */
+  .path-step.is-editable { grid-template-columns: auto 1fr auto; }
+  .path-step-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+    align-self: center;
+  }
+  .path-step-action {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color var(--transition), background var(--transition);
+  }
+  .path-step-action svg { width: 14px; height: 14px; }
+  .path-step-action:hover { background: var(--bg-hover); color: var(--text); }
+  .path-step-action.is-danger:hover { color: var(--danger); }
+  .path-step-action:disabled { opacity: 0.3; cursor: default; }
+  .path-step-action:disabled:hover { background: transparent; color: var(--text-muted); }
+
+  .path-action:focus-visible,
+  .path-step-action:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Dashboard figures */
+  .dash-stats {
+    display: grid;
+    /* 140 rather than 160: at 375 px two columns just fit, four cards stacked
+       in a single column pushes everything else below the fold. */
+    grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+    gap: 1rem;
+  }
+  .dash-stat {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .dash-stat-num {
+    font-family: var(--font-display);
+    font-size: 2.1rem;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .dash-stat-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .lists-empty {
+    border: 1px dashed var(--border);
+    border-radius: 20px;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+  }
+  .lists-empty h3 {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+  .lists-empty p {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    margin-bottom: 1.25rem;
+  }
+
+  /* Course picker — the dialog shell itself lives in components/lists.css,
+     shared with the course reader. */
+  .modal-picker { width: min(680px, calc(100vw - 2rem)); }
+  .picker-list {
+    list-style: none;
+    /* The only part that scrolls: the title, search and actions stay put.
+       min-height:0 is what lets a flex item shrink below its content. */
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    margin: 0 -0.5rem;
+    padding: 0 0.5rem;
+  }
+  .picker-row label {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .picker-row label:hover { background: var(--bg-hover); }
+  .picker-row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .picker-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--card-from, var(--accent));
+  }
+  .picker-icon svg { width: 17px; height: 17px; color: #fff; }
+  .picker-text { min-width: 0; }
+  .picker-name {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .picker-meta {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .picker-none {
+    padding: 1.5rem 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+  .picker-count {
+    margin-right: auto;
     font-size: 0.82rem;
     font-weight: 600;
-    color: var(--text-secondary);
+    font-family: var(--font-code);
+    color: var(--text-muted);
   }
-  .pillar svg { width: 14px; height: 14px; color: var(--orange); }
-  @media (max-width: 720px) {
-    .pareto-card { grid-template-columns: 1fr; padding: 1.5rem; }
-    .pareto-mark { width: 72px; height: 72px; }
-    .pareto-mark .pct-big { font-size: 1.15rem; }
+
+  /* Subject entry points (home) */
+  .subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 1.25rem;
+  }
+  .subject-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+    transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+  }
+  .subject-tile::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--border);
+  }
+  .subject-tile:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    box-shadow: 0 18px 40px var(--shadow);
+  }
+  .subject-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    background: var(--tile-from);
+    color: #fff;
+    margin-bottom: 1rem;
+  }
+  .subject-icon svg { width: 24px; height: 24px; }
+  .subject-tile h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+  .subject-tile p {
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    margin-bottom: 1.1rem;
+  }
+  .subject-count {
+    margin-top: auto;
+    font-family: var(--font-code);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* Closing call to action (home) */
+  .home-cta {
+    max-width: var(--catalog-page-max);
+    margin: 4rem auto 0;
+    padding: 3.5rem var(--catalog-page-padding);
+    text-align: center;
+  }
+  .home-cta h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+  }
+  .home-cta p {
+    color: var(--text-secondary);
+    max-width: 560px;
+    margin: 0 auto 1.75rem;
+  }
+
+  /* Home: the optional running project */
+  .project-card {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 2rem;
+    align-items: center;
+    padding: 2rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, #8b5cf6, #22d3ee);
+  }
+  .project-eyebrow {
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+    margin-bottom: 0.6rem;
+  }
+  .project-copy h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.6vw, 1.9rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.6rem;
+  }
+  .project-copy p {
+    color: var(--text-secondary);
+    margin-bottom: 1.25rem;
+    max-width: 620px;
+  }
+  .project-facts {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+  }
+  .project-facts li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .project-facts strong {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+  .project-facts span { color: var(--text-secondary); font-size: 0.85rem; }
+  @media (max-width: 860px) {
+    .project-card { grid-template-columns: 1fr; padding: 1.5rem; }
+  }
+
+  /* Courses page header */
+  .page-head {
+    max-width: var(--catalog-page-max);
+    margin: 0 auto;
+    padding: 3.5rem var(--catalog-page-padding) 1.5rem;
+  }
+  .page-head .eyebrow {
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+    margin-bottom: 0.6rem;
+  }
+  .page-head h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 0.75rem;
+  }
+  .page-head .page-lede {
+    color: var(--text-secondary);
+    font-size: 1.02rem;
+    max-width: 720px;
   }
 
   /* Filters */
@@ -390,9 +1119,18 @@
   }
   .chip:hover { border-color: var(--accent); color: var(--text); }
   .chip.active {
-    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    background: var(--accent-strong);
     border-color: transparent;
     color: white;
+  }
+
+  .filters-count {
+    font-family: var(--font-code);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+    margin-left: auto;
   }
 
   /* Catalog grid container */
@@ -431,31 +1169,6 @@
   .cat-sidebar.is-open { transform: translateX(0); }
 
   /* Decorative gradient halo at top */
-  .cat-sidebar::before {
-    content: '';
-    position: absolute;
-    top: -30%;
-    left: -20%;
-    width: 320px;
-    height: 320px;
-    background: radial-gradient(circle, color-mix(in srgb, var(--accent) 28%, transparent), transparent 65%);
-    pointer-events: none;
-    filter: blur(40px);
-    z-index: 0;
-  }
-  .cat-sidebar::after {
-    content: '';
-    position: absolute;
-    bottom: -25%;
-    right: -25%;
-    width: 280px;
-    height: 280px;
-    background: radial-gradient(circle, color-mix(in srgb, var(--pink) 22%, transparent), transparent 65%);
-    pointer-events: none;
-    filter: blur(40px);
-    z-index: 0;
-  }
-
   .cat-sidebar-header {
     position: relative;
     z-index: 1;
@@ -474,10 +1187,6 @@
     color: var(--text);
     text-transform: none;
     padding: 0;
-    background: linear-gradient(135deg, var(--accent), var(--pink));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
   }
   .cat-sidebar-close {
     appearance: none;
@@ -533,9 +1242,8 @@
     border-radius: 11px;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, var(--tile-from, var(--accent)), var(--tile-to, var(--pink)));
-    box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--tile-from, var(--accent)) 60%, transparent);
-    transition: transform var(--transition), box-shadow var(--transition);
+    background: var(--tile-from, var(--accent));
+    transition: transform var(--transition);
   }
   .cat-nav-icon svg { width: 18px; height: 18px; color: white; opacity: 0.95; }
   .cat-nav-label {
@@ -552,8 +1260,8 @@
     transform: scale(1.06) rotate(-3deg);
   }
   .cat-nav-item.active {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--tile-from, var(--accent)) 18%, transparent), color-mix(in srgb, var(--tile-to, var(--pink)) 12%, transparent));
-    border-color: color-mix(in srgb, var(--tile-from, var(--accent)) 40%, transparent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
     color: var(--text);
   }
   .cat-nav-item.active .cat-nav-icon {
@@ -574,9 +1282,8 @@
   }
   .cat-nav-item.active .cat-nav-count {
     color: white;
-    background: linear-gradient(135deg, var(--tile-from, var(--accent)), var(--tile-to, var(--pink)));
+    background: var(--accent-strong);
     border-color: transparent;
-    box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--tile-from, var(--accent)) 70%, transparent);
   }
 
   /* Footer hint inside drawer */
@@ -644,6 +1351,25 @@
     gap: 1.5rem;
   }
 
+  /* Wrapper for the card + its save button. The hover lift lives here so the
+     button rises with the card instead of staying behind. */
+  .card-slot {
+    position: relative;
+    display: flex;
+    transition: transform var(--transition);
+  }
+  .card-slot:hover { transform: translateY(-6px); }
+  .card-slot > .card { flex: 1; min-width: 0; }
+
+  .card-save {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    width: 34px;
+    height: 34px;
+  }
+  .card-save svg { width: 15px; height: 15px; }
+
   .card {
     position: relative;
     background: var(--bg-card);
@@ -659,20 +1385,10 @@
     isolation: isolate;
   }
 
-  .card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, var(--card-from, var(--accent)), var(--card-to, var(--pink)));
-    opacity: 0;
-    transition: opacity var(--transition);
-    z-index: -1;
-  }
-
-  .card:hover {
-    transform: translateY(-6px);
-    border-color: transparent;
-    box-shadow: 0 20px 60px var(--shadow), 0 0 0 1px color-mix(in srgb, var(--card-from, var(--accent)) 40%, transparent);
+  /* Driven by the slot, so hovering the save button lights the card too */
+  .card-slot:hover > .card {
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+    box-shadow: 0 20px 60px var(--shadow);
   }
 
   .card-header {
@@ -684,21 +1400,37 @@
     width: 64px;
     height: 64px;
     border-radius: 16px;
-    background: linear-gradient(135deg, var(--card-from, var(--accent)), var(--card-to, var(--pink)));
+    background: var(--card-from, var(--accent));
     display: grid;
     place-items: center;
     margin-bottom: 1.25rem;
-    box-shadow: 0 8px 24px color-mix(in srgb, var(--card-from, var(--accent)) 35%, transparent);
     transition: transform var(--transition);
   }
-  .card:hover .card-icon { transform: scale(1.05) rotate(-3deg); }
+  .card-slot:hover .card-icon { transform: scale(1.05) rotate(-3deg); }
 
   .card-icon svg { width: 36px; height: 36px; color: white; }
 
-  .card-level {
+  .card-badges {
     position: absolute;
     top: 1.5rem;
     right: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .card-flag {
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    background: var(--accent-strong);
+    color: #fff;
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+  }
+
+  .card-level {
     padding: 0.3rem 0.7rem;
     background: var(--bg);
     border: 1px solid var(--border);
@@ -768,14 +1500,68 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    color: var(--card-from, var(--accent));
+    color: var(--accent-text);
     font-weight: 600;
     font-size: 0.95rem;
     margin-top: auto;
     transition: gap var(--transition);
   }
-  .card:hover .card-cta { gap: 0.85rem; }
+  .card-slot:hover .card-cta { gap: 0.85rem; }
   .card-cta svg { width: 16px; height: 16px; }
+
+  /* Reading progress, straight from the course engine's storage */
+  .card-level.is-done {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: color-mix(in srgb, var(--green) 16%, var(--bg));
+    border-color: color-mix(in srgb, var(--green) 45%, transparent);
+    color: var(--green);
+  }
+  .card-level.is-done svg { width: 11px; height: 11px; }
+  .card.is-done { border-color: color-mix(in srgb, var(--green) 32%, var(--border)); }
+
+  .card-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+  .card-progress-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+  .card-progress-bar {
+    height: 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text-muted) 24%, transparent);
+    overflow: hidden;
+  }
+  .card-progress-bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    transition: width var(--transition);
+  }
+  .card-progress-text {
+    font-family: var(--font-code);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  /* Neutral on purpose: brand colours (#24292f, #61dafb, #ff9900…) are fine as a
+     gradient but unreadable as text in one theme or the other. */
+  .card-progress-pct {
+    font-family: var(--font-code);
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--text);
+  }
 
   .empty {
     text-align: center;
@@ -783,23 +1569,61 @@
     color: var(--text-muted);
   }
   .empty h3 { font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--text-secondary); }
+  .empty .btn { margin-top: 1.25rem; }
 
-  /* Footer */
-  footer {
-    border-top: 1px solid var(--border);
-    padding: 2rem;
-    text-align: center;
+  /* AI disclosure, closing every catalogue-side page */
+  .ai-notice {
+    max-width: var(--catalog-page-max);
+    margin: 0 auto;
+    padding: 0 var(--catalog-page-padding) 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     color: var(--text-muted);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    text-align: center;
   }
-  footer a { color: var(--accent); text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
+  .ai-notice svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.8; }
+
+  /* Dashboard and My lists are only reachable from here, so the links cannot
+     just be hidden on small screens: they drop to their own scrollable row
+     under the logo instead. */
+  @media (max-width: 860px) {
+    :root { --catalog-header-height: 124px; }
+    .nav { flex-wrap: wrap; row-gap: 0.6rem; }
+    .nav-links {
+      order: 3;
+      flex: 1 0 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a { white-space: nowrap; padding: 0.4rem 0.7rem; font-size: 0.85rem; }
+  }
 
   @media (max-width: 640px) {
-    :root { --catalog-header-height: 72px; }
-    .hero { padding: 4rem 1.25rem 2rem; }
-    .hero-stats { gap: 2rem; }
-    .filters, .catalog, .pareto { padding-left: 1.25rem; padding-right: 1.25rem; }
+    /* The nav links already wrapped onto their own row above 640 px */
+    :root { --catalog-header-height: 118px; }
+    .hero { padding: 3.5rem 1.25rem 2rem; }
+    .hero-actions .btn { width: 100%; justify-content: center; }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem 0.5rem;
+    }
+    .stat-num { font-size: 1.9rem; }
+    .stat-label { font-size: 0.72rem; letter-spacing: 0.05em; }
+    .filters, .catalog, .paths, .home-section, .page-head, .home-cta {
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
+    }
+    .home-section { padding-top: 2.75rem; }
+    .page-head { padding-top: 2.25rem; }
+    .home-cta { padding-top: 2.5rem; padding-bottom: 2.5rem; }
     .nav { padding: 1rem 1.25rem; }
     .grid { grid-template-columns: 1fr; }
+    .paths-grid { grid-template-columns: 1fr; }
+    .filters-count { margin-left: 0; }
   }

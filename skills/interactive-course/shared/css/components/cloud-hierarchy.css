@@ -1,0 +1,208 @@
+/* The "cloud-hierarchy" block — nested boxes for a cloud resource hierarchy.
+   Containment is drawn as containment: each level's box holds its children.
+   Colours come from the tone tokens, mixed with --text for any text so it
+   clears WCAG AA in both themes (raw --secondary / --warning sit near 2:1 on
+   white, and the light theme does not redefine them). */
+.cloud-hierarchy {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin: var(--space-5) 0;
+}
+
+.cloud-hierarchy [data-tone="accent"]    { --ch-tone: var(--accent); }
+.cloud-hierarchy [data-tone="secondary"] { --ch-tone: var(--secondary); }
+.cloud-hierarchy [data-tone="success"]   { --ch-tone: var(--success); }
+.cloud-hierarchy [data-tone="warning"]   { --ch-tone: var(--warning); }
+.cloud-hierarchy [data-tone="pink"]      { --ch-tone: var(--pink); }
+.cloud-hierarchy [data-tone="danger"]    { --ch-tone: var(--danger); }
+.cloud-hierarchy [data-tone="neutral"]   { --ch-tone: var(--text-muted); }
+
+/* ---- view tabs ---- */
+.ch-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.ch-tab {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+.ch-tab[aria-selected="true"] {
+  color: #fff;
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+.ch-tab:focus-visible,
+.ch-node-btn:focus-visible,
+.ch-attachment:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.ch-intro {
+  margin: 0 0 var(--space-3);
+  max-width: none;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+/* ---- the tree ---- */
+.ch-node {
+  border: 2px solid color-mix(in srgb, var(--ch-tone) 70%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--ch-tone) 6%, var(--bg-card));
+  padding: var(--space-2);
+  transition: box-shadow var(--transition);
+}
+.ch-node.ch-targeted {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.ch-node-btn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  width: 100%;
+  text-align: left;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+}
+.ch-node-btn:hover { background: color-mix(in srgb, var(--ch-tone) 12%, transparent); }
+.ch-node-btn[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ch-tone) 20%, transparent);
+}
+
+.ch-node-kind {
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--ch-tone) 50%, var(--text));
+}
+.ch-node-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.ch-node-badges {
+  display: inline-flex;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+.ch-badge { font-size: 0.85rem; line-height: 1; }
+
+.ch-children {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  align-items: start;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-left: var(--space-2);
+}
+
+/* ---- identity / billing attachments ---- */
+.ch-attachments { margin-top: var(--space-4); }
+.ch-attachments-label,
+.ch-detail-kind,
+.ch-detail-example-label {
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+.ch-attachments-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.ch-attachment {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 0.4rem 0.75rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.ch-attachment[aria-pressed="true"] {
+  border-style: solid;
+  border-color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.ch-attachment-kind {
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* ---- detail panel ---- */
+.ch-hint {
+  margin: var(--space-3) 0 var(--space-2);
+  max-width: none;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+.ch-detail {
+  border-left: 4px solid var(--ch-tone, var(--border));
+  background: color-mix(in srgb, var(--ch-tone, var(--border)) 7%, var(--bg-card));
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+}
+.ch-detail-name {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin: 0.15rem 0 var(--space-2);
+}
+.ch-detail p { margin: 0 0 var(--space-2); max-width: none; font-size: 0.95rem; }
+.ch-detail p:last-child { margin-bottom: 0; }
+.ch-detail-role { font-weight: 600; }
+.ch-detail-example {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.ch-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 600px) {
+  .cloud-hierarchy { padding: var(--space-3); }
+  .ch-children { padding-left: var(--space-1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-node { transition: none; }
+}

@@ -1,0 +1,110 @@
+/* The "exercise" block — a hands-on lab (TP) with hidden hints and solution.
+   Framed in --secondary so a lab reads apart from a worked example (accent)
+   and a wall (warning). Label colours are mixed with --text to clear WCAG AA
+   in both themes. */
+.exercise {
+  background: color-mix(in srgb, var(--secondary) 6%, var(--bg-card));
+  border: 1px solid color-mix(in srgb, var(--secondary) 35%, var(--border));
+  border-radius: var(--radius-md);
+  margin: var(--space-6) 0;
+  overflow: hidden;
+}
+
+.exercise-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0.7rem var(--space-4);
+  background: color-mix(in srgb, var(--secondary) 14%, var(--bg-card));
+  border-bottom: 1px solid color-mix(in srgb, var(--secondary) 30%, var(--border));
+}
+
+.exercise-label,
+.exercise-duration {
+  font-family: var(--font-code);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--secondary) 40%, var(--text));
+}
+.exercise-duration { text-transform: none; letter-spacing: 0.02em; }
+
+.exercise-body { padding: var(--space-4) var(--space-5) var(--space-5); }
+
+.exercise-title {
+  margin: 0 0 var(--space-3);
+  font-size: 1.1rem;
+}
+
+.exercise-goal p { max-width: none; }
+.exercise-goal > *:last-child { margin-bottom: 0; }
+
+.exercise-section-label {
+  margin: var(--space-4) 0 var(--space-2);
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.exercise-tasks { margin: 0; padding-left: var(--space-5); }
+.exercise-tasks li { margin-bottom: var(--space-2); }
+.exercise-tasks li:last-child { margin-bottom: 0; }
+
+.exercise .code-block { margin: 0; }
+
+.exercise-expected {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-code);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-code);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.exercise-hint,
+.exercise-solution {
+  margin-top: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+}
+
+.exercise-hint > summary,
+.exercise-solution > summary {
+  cursor: pointer;
+  padding: 0.6rem var(--space-4);
+  font-weight: 600;
+  list-style-position: inside;
+}
+.exercise-hint > summary:hover,
+.exercise-solution > summary:hover { background: var(--bg-hover); }
+.exercise-hint > summary:focus-visible,
+.exercise-solution > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.exercise-solution { border-color: color-mix(in srgb, var(--success) 45%, var(--border)); }
+.exercise-solution > summary { color: color-mix(in srgb, var(--success) 45%, var(--text)); }
+
+.exercise-hint-body { padding: 0 var(--space-4) var(--space-3); }
+.exercise-solution-body { padding: var(--space-2) var(--space-4) var(--space-4); }
+
+.exercise-explanation { margin: 0; padding-left: var(--space-5); }
+div.exercise-explanation { padding-left: 0; }
+.exercise-explanation li { margin-bottom: var(--space-2); }
+.exercise-explanation p { max-width: none; }
+
+@media (max-width: 600px) {
+  .exercise-body { padding: var(--space-3) var(--space-4) var(--space-4); }
+}

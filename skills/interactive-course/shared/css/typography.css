@@ -35,7 +35,7 @@ h1, h2, h3, h4 {
 .chapter ol li { list-style: decimal; margin-bottom: var(--space-2); color: var(--text-secondary); }
 
 .chapter a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
@@ -49,4 +49,6 @@ h1, h2, h3, h4 {
   padding: 0.15em 0.4em;
   border-radius: 4px;
   color: var(--text);
+  /* Long identifiers (API resource types, URLs) break instead of overflowing on phones. */
+  overflow-wrap: anywhere;
 }

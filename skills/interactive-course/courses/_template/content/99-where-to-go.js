@@ -2,7 +2,7 @@ export default {
   id: 'where-to-go',
   eyebrow: 'Closing chapter',
   title: 'Where to go from here',
-  intro: 'You\'ve seen every block type the renderer supports. The next step is to copy this folder, swap in your real content, and register the new course in index.html.',
+  intro: 'You\'ve seen common blocks and a simulation. The next step is to copy this folder, swap in your real content, and register it in site/courses.js if you are building a platform.',
   blocks: [
     {
       type: 'svg',
@@ -75,16 +75,22 @@ export default {
       type: 'resources',
       groups: [
         {
-          title: '📖 Official',
+          title: '📖 Official documentation',
           items: [
-            { href: 'https://docs.docker.com/get-started/', label: 'Docker — Get started', note: 'The canonical entrypoint' },
-            { href: 'https://docs.docker.com/compose/', label: 'Compose docs' },
+            { href: 'https://docs.docker.com/get-started/', label: 'Docker — Get started', note: 'The canonical entrypoint, and the one to send a teammate who is starting from zero.' },
+            { href: 'https://docs.docker.com/compose/', label: 'Docker — Compose', note: 'Declaring a multi-service stack in one file, the step right after single containers.' },
           ],
         },
         {
-          title: '🎥 Talks & Videos',
+          title: '📝 Articles & references',
           items: [
-            { href: 'https://www.youtube.com/results?search_query=docker+deep+dive', label: 'Docker Deep Dive talks', note: 'Search YouTube for the right level' },
+            { href: 'https://www.docker.com/blog/', label: 'Docker blog', note: 'Where breaking changes and new build features are announced before they reach the docs.' },
+          ],
+        },
+        {
+          title: '👥 Communities',
+          items: [
+            { href: 'https://forums.docker.com/', label: 'Docker Community Forums', note: 'Official forums — the place for the "why does my build cache never hit" class of question.' },
           ],
         },
       ],
@@ -108,6 +114,7 @@ export default {
           q: 'Which command would you run to bring up a multi-service app defined in docker-compose.yml?',
           options: ['docker run -d', 'docker compose up', 'docker build .', 'docker stack deploy'],
           correct: 1,
+          explanation: 'docker compose up starts the services described in the Compose file.',
         },
         {
           q: 'What\'s the relationship between an image and a container?',
@@ -118,6 +125,7 @@ export default {
             'A container is bigger than its image',
           ],
           correct: 2,
+          explanation: 'An image provides the filesystem and configuration used to create a container.',
         },
       ],
     },

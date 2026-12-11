@@ -1,0 +1,9 @@
+{
+  "name": "interactive-course",
+  "version": "0.2.0",
+  "description": "Create interactive courses on any subject or your own static learning platform, with analogies, diagrams, exercises and quizzes.",
+  "author": { "name": "Franck Djacoto" },
+  "repository": "https://github.com/francky-d/agent-skills",
+  "license": "MIT",
+  "skills": ["./"]
+}

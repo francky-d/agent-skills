@@ -81,7 +81,7 @@ git push`,
     {
       type: 'quote',
       text: 'Commit early, commit often — and write commit messages your future self will thank you for.',
-      attribution: 'Distilled from a decade of code reviews',
+      attribution: 'Practical reminder',
     },
     {
       type: 'quiz',
@@ -129,6 +129,26 @@ git push`,
         'Pull requests are where review, CI, and discussion happen before changes land on main.',
         'Small commits, clear messages, and respecting shared history are the habits that compound.',
       ],
+    },
+    {
+      "type": "resources",
+      "groups": [
+        {
+          "title": "📖 Official / Authoritative Sources",
+          "items": [
+            {
+              "href": "https://git-scm.com/doc",
+              "label": "Official Git documentation",
+              "note": "The reference — start with the tutorial"
+            },
+            {
+              "href": "https://git-scm.com/book/en/v2",
+              "label": "Pro Git (free book)",
+              "note": "The canonical deep dive"
+            }
+          ]
+        }
+      ]
     },
   ],
 };

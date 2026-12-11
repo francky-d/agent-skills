@@ -1,0 +1,158 @@
+/* The "project step" block — what this chapter adds to the running project.
+   Carries the course accent so the build thread reads as the course's own
+   spine, and mixes label colours with --text for AA contrast in both themes. */
+.project-step {
+  background: var(--bg-card);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+  border-radius: var(--radius-md);
+  margin: var(--space-5) 0;
+  overflow: hidden;
+}
+
+.project-step-header {
+  padding: 0.7rem var(--space-4);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-hover));
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.project-step-label {
+  font-family: var(--font-code);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent-text);
+}
+
+.project-step-milestone {
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.12rem 0.45rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent) 20%, var(--bg-card));
+  color: var(--accent-text);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.project-step-body { padding: var(--space-4); }
+
+.project-step-title {
+  font-weight: 700;
+  font-size: 1.02rem;
+  margin: 0 0 var(--space-3);
+  max-width: none;
+}
+
+.project-step-starts {
+  margin: 0 0 var(--space-3);
+  max-width: none;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.project-step-starts-label {
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.project-step-goal {
+  margin: 0 0 var(--space-4);
+  max-width: none;
+}
+
+.project-step-tasks,
+.project-step-endpoints,
+.project-step-done { margin-bottom: var(--space-4); }
+.project-step-body > *:last-child { margin-bottom: 0; }
+
+.project-step-tasks-label,
+.project-step-endpoints-label,
+.project-step-done-label {
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.project-step-tasks ol,
+.project-step-done ul {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+.project-step-tasks li,
+.project-step-done li { margin-bottom: var(--space-2); }
+.project-step-tasks li:last-child,
+.project-step-done li:last-child { margin-bottom: 0; }
+
+.project-step-done-label { color: color-mix(in srgb, var(--success) 45%, var(--text)); }
+.project-step-done ul { list-style: none; padding-left: 0; }
+.project-step-done li {
+  position: relative;
+  padding-left: 1.5rem;
+}
+.project-step-done li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--success) 55%, var(--text));
+}
+
+.project-step-endpoints ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.project-step-endpoints li { margin: 0; }
+
+.project-step-checkpoint {
+  margin: 0;
+  max-width: none;
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--border);
+  font-size: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.project-step-checkpoint-label {
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .project-step-body { padding: var(--space-4) var(--space-3); }
+}
+
+/* Badge turned into links to the configured project reference page (course.js). */
+.project-step-milestone .milestone-link { color: inherit; text-decoration: none; }
+.project-step-milestone .milestone-link:hover,
+.project-step-milestone .milestone-link:focus-visible { text-decoration: underline; }

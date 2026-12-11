@@ -1,7 +1,9 @@
+import { simQueue } from '../sims/queue.js';
+
 export default {
   id: 'sample',
   eyebrow: 'Block gallery',
-  title: 'Every block, demonstrated',
+  title: 'Common blocks, demonstrated',
   intro: 'Each block below is what authors write — and what the renderer produces. Read the source of this file alongside the rendered page to see the mapping.',
   blocks: [
     {
@@ -22,6 +24,29 @@ export default {
           <text x="220" y="78" text-anchor="middle" font-family="DM Sans" font-size="13" fill="currentColor">runtime + libs</text>
         </svg>
       `,
+    },
+    {
+      // Use a sim only when time or a setting changes the picture (a queue
+      // draining, a retry schedule, a GC cycle). A fixed picture stays an svg.
+      type: 'sim',
+      sim: simQueue,
+      tag: 'Simplified model',
+      caption: 'Move the slider: with 4 workers the 12 jobs finish in 7 steps instead of 25 with 1 worker.',
+    },
+    {
+      // Optional on any code block: a link to run it, and the output it printed.
+      type: 'code',
+      lang: 'go',
+      filename: 'hello.go',
+      code: `package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("hello, lunchbox")
+}`,
+      run: { href: 'https://go.dev/play/', label: '▶ Go Playground' },
+      output: { text: 'hello, lunchbox', label: 'Output' },
     },
     {
       type: 'code',
@@ -113,6 +138,25 @@ CMD ["node", "server.js"]`,
         'Containers package an app + its dependencies into a portable unit.',
         'They share the host kernel — that\'s why they\'re fast and small.',
         'A Dockerfile is the recipe; an image is the cooked dish; a container is the meal you serve.',
+      ],
+    },
+    {
+      type: 'resources',
+      groups: [
+        {
+          title: '📖 Official documentation for this chapter',
+          items: [
+            { href: 'https://docs.docker.com/get-started/docker-overview/', label: 'Docker — What is Docker?', note: 'The architecture picture behind the analogy: daemon, client, images, registries, and where the kernel boundary actually sits.' },
+            { href: 'https://docs.docker.com/reference/dockerfile/', label: 'Docker — Dockerfile reference', note: 'Every instruction, one page. The one to keep open the first few times you write a Dockerfile by hand.' },
+            { href: 'https://docs.docker.com/engine/storage/volumes/', label: 'Docker — Volumes', note: 'Where data survives a container being destroyed, and why a bind mount is not the same thing as a volume.' },
+          ],
+        },
+        {
+          title: '📝 Articles & references',
+          items: [
+            { href: 'https://docs.docker.com/build/building/best-practices/', label: 'Docker — Dockerfile best practices', note: 'Layer ordering, cache invalidation and image size — the difference between a 90 MB image and a 1.2 GB one.' },
+          ],
+        },
       ],
     },
   ],

@@ -1,0 +1,142 @@
+/* The "tech-sheet" and "cost-sheet" blocks — reference cards for running a
+   published image and for what a hands-on step costs. Same frame as the
+   project step; the cost sheet uses the warning tone, mixed with --text for
+   AA contrast in both themes. */
+.tech-sheet,
+.cost-sheet {
+  background: var(--bg-card);
+  border: 1px solid color-mix(in srgb, var(--sheet-tone) 30%, var(--border));
+  border-radius: var(--radius-md);
+  margin: var(--space-5) 0;
+  overflow: hidden;
+}
+.tech-sheet { --sheet-tone: var(--secondary); }
+.cost-sheet { --sheet-tone: var(--warning); }
+
+.tech-sheet-header,
+.cost-sheet-header {
+  padding: 0.7rem var(--space-4);
+  background: color-mix(in srgb, var(--sheet-tone) 10%, var(--bg-hover));
+  border-bottom: 1px solid color-mix(in srgb, var(--sheet-tone) 25%, var(--border));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.tech-sheet-label,
+.cost-sheet-label,
+.tech-sheet-key,
+.cost-sheet-key,
+.tech-sheet-facts dt,
+.cost-sheet-facts dt {
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: color-mix(in srgb, var(--sheet-tone) 45%, var(--text));
+}
+.tech-sheet-title,
+.cost-sheet-title { font-weight: 700; }
+
+.tech-sheet-body,
+.cost-sheet-body { padding: var(--space-4); }
+.tech-sheet-body p,
+.cost-sheet-body p { max-width: none; margin: 0 0 var(--space-3); }
+
+.tech-sheet-image,
+.cost-sheet-estimate,
+.cost-sheet-forgotten,
+.cost-sheet-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.tech-sheet-image code { overflow-wrap: anywhere; }
+
+.tech-sheet-facts,
+.cost-sheet-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+.tech-sheet-facts dd,
+.cost-sheet-facts dd { margin: 0; overflow-wrap: anywhere; }
+
+.tech-sheet-scroll,
+.cost-sheet-scroll {
+  overflow-x: auto;
+  margin: 0 0 var(--space-3);
+}
+.tech-sheet-scroll:focus-visible,
+.cost-sheet-scroll:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
+.tech-sheet-env,
+.cost-sheet-resources {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.tech-sheet-env caption,
+.cost-sheet-resources caption {
+  text-align: left;
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-secondary);
+  padding-bottom: var(--space-2);
+}
+.tech-sheet-env th,
+.tech-sheet-env td,
+.cost-sheet-resources th,
+.cost-sheet-resources td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+.tech-sheet-env th,
+.cost-sheet-resources th {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+.tech-sheet-env td:first-child code { white-space: nowrap; }
+
+.tech-sheet-required {
+  display: inline-block;
+  margin-left: var(--space-2);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.05rem 0.35rem;
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--danger) 55%, var(--text));
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+}
+.tech-sheet-default { color: var(--text-secondary); font-size: 0.85rem; }
+.tech-sheet-note,
+.cost-sheet-source { font-size: 0.88rem; color: var(--text-secondary); }
+
+.cost-sheet-forgotten .cost-sheet-key { color: color-mix(in srgb, var(--danger) 55%, var(--text)); }
+.cost-sheet-teardown { margin: 0 0 var(--space-3); }
+.cost-sheet-teardown ol { margin: var(--space-2) 0 0; padding-left: 1.4rem; }
+.cost-sheet-teardown li { margin-bottom: var(--space-1); }
+
+@media (max-width: 600px) {
+  .tech-sheet-body,
+  .cost-sheet-body { padding: var(--space-3); }
+  .tech-sheet-facts,
+  .cost-sheet-facts { grid-template-columns: 1fr; gap: 0 0; }
+  .tech-sheet-facts dd,
+  .cost-sheet-facts dd { margin-bottom: var(--space-2); }
+}
+
+/* Long commands in the teardown steps must wrap on a phone, not push the page sideways. */
+.cost-sheet-teardown code,
+.cost-sheet-check code,
+.tech-sheet-facts code,
+.tech-sheet-env td:not(:first-child) code { overflow-wrap: anywhere; }

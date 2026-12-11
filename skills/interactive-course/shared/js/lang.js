@@ -1,3 +1,4 @@
+import { storage } from './storage.js';
 export const SUPPORTED = ['en', 'fr'];
 export const DEFAULT_LANG = 'en';
 
@@ -7,12 +8,12 @@ export function getLang() {
   const url = new URL(location.href);
   const fromUrl = url.searchParams.get('lang');
   if (SUPPORTED.includes(fromUrl)) {
-    try { localStorage.setItem(STORAGE_KEY, fromUrl); } catch {}
+    try { storage.setItem(STORAGE_KEY, fromUrl); } catch {}
     return fromUrl;
   }
 
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = storage.getItem(STORAGE_KEY);
     if (SUPPORTED.includes(stored)) return stored;
   } catch {}
 
@@ -23,7 +24,7 @@ export function getLang() {
 
 export function setLang(lang) {
   if (!SUPPORTED.includes(lang)) return;
-  try { localStorage.setItem(STORAGE_KEY, lang); } catch {}
+  try { storage.setItem(STORAGE_KEY, lang); } catch {}
   const url = new URL(location.href);
   url.searchParams.set('lang', lang);
   location.href = url.toString();

@@ -12,6 +12,13 @@ import resources from './resources.js';
 import advancedTopics from './advanced-topics.js';
 import nextProjects from './next-projects.js';
 import prerequisites from './prerequisites.js';
+import wall from './wall.js';
+import projectStep from './project-step.js';
+import exercise from './exercise.js';
+import cloudHierarchy from './cloud-hierarchy.js';
+import techSheet from './tech-sheet.js';
+import costSheet from './cost-sheet.js';
+import sim from './sim.js';
 import { highlightEmbedded } from './embedded-code.js';
 
 const registry = {
@@ -34,6 +41,14 @@ const registry = {
   'next-projects': nextProjects,
   prerequisites,
   'pre-requis': prerequisites,
+  wall,
+  'project-step': projectStep,
+  projectStep,
+  exercise,
+  'cloud-hierarchy': cloudHierarchy,
+  'tech-sheet': techSheet,
+  'cost-sheet': costSheet,
+  sim,
 };
 
 export function renderBlock(block) {

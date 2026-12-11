@@ -136,5 +136,25 @@ git commit                  # finishes the merge`,
         'Merge brings two branches back together; conflicts are normal and resolvable.',
       ],
     },
+    {
+      "type": "resources",
+      "groups": [
+        {
+          "title": "📖 Official / Authoritative Sources",
+          "items": [
+            {
+              "href": "https://git-scm.com/doc",
+              "label": "Official Git documentation",
+              "note": "The reference — start with the tutorial"
+            },
+            {
+              "href": "https://git-scm.com/book/en/v2",
+              "label": "Pro Git (free book)",
+              "note": "The canonical deep dive"
+            }
+          ]
+        }
+      ]
+    },
   ],
 };

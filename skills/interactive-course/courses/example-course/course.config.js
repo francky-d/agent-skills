@@ -9,6 +9,7 @@ export default {
   title: 'Git Basics — Crash Course',
   lang: 'en',
   duration: '~45 minutes',
+  lastUpdated: '2026-07-04',
   theme: { accent: '#f97316', secondary: '#22d3ee' },
   chapters: [intro, snapshots, branching, collaboration, closing],
 };

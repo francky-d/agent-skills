@@ -1,0 +1,68 @@
+.glossary-term {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.14em;
+  color: var(--text);
+  text-decoration: none;
+  cursor: help;
+  outline: none;
+}
+
+.glossary-term:focus-visible {
+  border-radius: 4px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.glossary-term abbr {
+  text-decoration: none;
+}
+
+/* Qualified with the element name on purpose: this raises specificity to match
+   any `<container> svg { … }` rule a block component might declare, and
+   glossary.css is imported last, so the icon keeps its size wherever it lands. */
+svg.glossary-info {
+  flex: 0 0 auto;
+  width: 0.56em;
+  height: 0.56em;
+  min-width: 0;
+  max-height: none;
+  color: var(--accent-light);
+  transform: translateY(-0.08em);
+}
+
+.glossary-tooltip {
+  position: fixed;
+  z-index: 1000;
+  top: var(--glossary-tooltip-top, 1rem);
+  left: var(--glossary-tooltip-left, 50vw);
+  width: max-content;
+  max-width: min(24rem, calc(100vw - 2rem));
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  box-shadow: 0 14px 38px var(--shadow);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.35;
+  opacity: 0;
+  pointer-events: none;
+  text-align: left;
+  transform: translate(-50%, 0.25rem);
+  transition: opacity var(--transition);
+  white-space: normal;
+}
+
+.glossary-term.is-active .glossary-tooltip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (max-width: 640px) {
+  .glossary-tooltip {
+    max-width: calc(100vw - 2rem);
+  }
+}

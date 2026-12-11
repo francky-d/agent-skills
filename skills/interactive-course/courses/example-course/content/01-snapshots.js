@@ -148,5 +148,25 @@ git log --oneline`,
         'Each commit is a self-contained snapshot you can always return to.',
       ],
     },
+    {
+      "type": "resources",
+      "groups": [
+        {
+          "title": "📖 Official / Authoritative Sources",
+          "items": [
+            {
+              "href": "https://git-scm.com/doc",
+              "label": "Official Git documentation",
+              "note": "The reference — start with the tutorial"
+            },
+            {
+              "href": "https://git-scm.com/book/en/v2",
+              "label": "Pro Git (free book)",
+              "note": "The canonical deep dive"
+            }
+          ]
+        }
+      ]
+    },
   ],
 };

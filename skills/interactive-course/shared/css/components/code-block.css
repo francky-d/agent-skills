@@ -103,3 +103,45 @@
 [data-theme="light"] .nu { color: #c2410c; }
 [data-theme="light"] .op { color: #475569; }
 [data-theme="light"] .tg { color: #1d4ed8; }
+
+/* Optional `run` link and `output` panel (code block `run` / `output` fields) */
+.code-actions { display: inline-flex; gap: var(--space-2); align-items: center; }
+.run-btn {
+  font-family: var(--font-code);
+  font-size: 0.75rem;
+  color: var(--accent-text);
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  text-decoration: none;
+  transition: all var(--transition);
+}
+.run-btn:hover { color: var(--text); border-color: var(--accent); }
+.code-output { border-top: 1px dashed var(--border); }
+.code-output-label {
+  padding: 0.35rem var(--space-3) 0;
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  text-transform: none;
+}
+.code-output pre {
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  overflow-x: auto;
+  font-family: var(--font-code);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+/* Texte réservé aux lecteurs d'écran dans le lien ▶ */
+.run-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

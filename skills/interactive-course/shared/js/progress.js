@@ -1,3 +1,4 @@
+import { storage } from './storage.js';
 /**
  * Per-course progress state, persisted in localStorage and broadcast to
  * subscribers. Three keys per course slug:
@@ -43,6 +44,14 @@ export function initProgress(slug, chapters, fillEl) {
   });
 }
 
+/**
+ * Finished-chapter tally for the current course. Capped at `total` so a stale
+ * key left by a course that lost chapters can never read past 100 %.
+ */
+export function getProgress() {
+  return { done: Math.min(readSet(finishedKey()).size, total), total };
+}
+
 export function getStatus(id) {
   if (readSet(finishedKey()).has(id)) return 'finished';
   if (readSet(visitedKey()).has(id)) return 'in_progress';
@@ -75,9 +84,9 @@ export function toggleFinished(id) {
  */
 export function resetProgress() {
   try {
-    localStorage.removeItem(visitedKey());
-    localStorage.removeItem(finishedKey());
-    localStorage.removeItem(lastKey());
+    storage.removeItem(visitedKey());
+    storage.removeItem(finishedKey());
+    storage.removeItem(lastKey());
   } catch {
     /* storage unavailable — ignore */
   }
@@ -87,7 +96,7 @@ export function resetProgress() {
 
 export function getLastChapter() {
   try {
-    return localStorage.getItem(lastKey()) || null;
+    return storage.getItem(lastKey()) || null;
   } catch {
     return null;
   }
@@ -105,8 +114,8 @@ export function refresh() {
 
 function setLastChapter(id) {
   try {
-    if (localStorage.getItem(lastKey()) === id) return;
-    localStorage.setItem(lastKey(), id);
+    if (storage.getItem(lastKey()) === id) return;
+    storage.setItem(lastKey(), id);
   } catch {
     /* storage unavailable — ignore */
   }
@@ -114,7 +123,7 @@ function setLastChapter(id) {
 
 function readSet(key) {
   try {
-    return new Set(JSON.parse(localStorage.getItem(key) || '[]'));
+    return new Set(JSON.parse(storage.getItem(key) || '[]'));
   } catch {
     return new Set();
   }
@@ -122,7 +131,7 @@ function readSet(key) {
 
 function writeSet(key, set) {
   try {
-    localStorage.setItem(key, JSON.stringify([...set]));
+    storage.setItem(key, JSON.stringify([...set]));
   } catch {
     /* storage unavailable — ignore */
   }

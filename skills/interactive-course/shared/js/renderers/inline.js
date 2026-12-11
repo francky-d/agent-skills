@@ -4,6 +4,7 @@
 export function setInline(el, value) {
   if (value == null) return;
   const s = String(value);
-  if (s.includes('<')) el.innerHTML = s;
+  // An HTML entity alone (`&lt; 1 $`) also needs parsing, or it shows as literal text.
+  if (s.includes('<') || /&(#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);/i.test(s)) el.innerHTML = s;
   else el.textContent = s;
 }

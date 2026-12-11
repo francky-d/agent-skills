@@ -1,0 +1,166 @@
+/* Bloc `sim` — schémas interactifs (shared/js/sims/core.js).
+   Les couleurs viennent uniquement des jetons de tokens.css, donc suivent le
+   thème clair/sombre et l'accent du cours. Les traits sont mélangés avec --text
+   pour rester visibles (≥ 3:1) sur les deux fonds ; le texte est toujours
+   --text sur un fond pâle (≥ 4.5:1). Le sens ne repose jamais sur la couleur
+   seule : chaque état a aussi un motif de trait et un libellé. */
+
+.sim {
+  --sim-ok: color-mix(in srgb, var(--success) 72%, var(--text));
+  --sim-err: color-mix(in srgb, var(--danger) 72%, var(--text));
+  --sim-warn: color-mix(in srgb, var(--warning) 70%, var(--text));
+  --sim-info: color-mix(in srgb, var(--accent) 65%, var(--text));
+  --sim-ok-bg: color-mix(in srgb, var(--success) 16%, var(--bg-card));
+  --sim-err-bg: color-mix(in srgb, var(--danger) 14%, var(--bg-card));
+  --sim-warn-bg: color-mix(in srgb, var(--warning) 16%, var(--bg-card));
+  --sim-info-bg: color-mix(in srgb, var(--accent) 15%, var(--bg-card));
+  --sim-muted: var(--text-secondary);
+
+  margin: var(--space-5) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.sim-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-hover);
+}
+.sim-head strong { font-size: 0.95rem; color: var(--text); }
+.sim-tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--sim-warn-bg);
+  border: 1px dashed var(--sim-warn);
+  border-radius: 6px;
+  padding: 0.1rem 0.45rem;
+}
+
+.sim-body { padding: var(--space-2) var(--space-3); }
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-body);
+}
+
+.sim-metrics,
+.sim-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  padding: 0.4rem var(--space-3);
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--text);
+}
+.sim-legend { color: var(--text-secondary); }
+.sim-metrics b { font-variant-numeric: tabular-nums; }
+
+.sim .sim-caption {
+  margin: 0;
+  max-width: none;
+  min-height: 3.2em;
+  padding: 0.55rem var(--space-3);
+  border-top: 1px solid var(--border);
+  background: var(--sim-info-bg);
+  color: var(--text);
+  font-size: 0.93rem;
+}
+.sim-caption code { font-size: 0.85em; }
+
+.sim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.55rem var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.sim-controls label {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+.sim-controls select,
+.sim-controls input[type='range'] { font: inherit; font-size: 0.88rem; }
+.sim-controls select {
+  color: var(--text);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.15rem 0.3rem;
+}
+.sim-controls input[type='range'] { width: 130px; accent-color: var(--accent); }
+.sim-controls output { min-width: 3.2em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sim-note { font-size: 0.8rem; color: var(--text-secondary); }
+
+.sim-btn {
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--text);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.3rem 0.75rem;
+  transition: border-color var(--transition);
+}
+.sim-btn:hover { border-color: var(--accent); }
+.sim-btn.primary { color: #fff; background: var(--accent-strong); border-color: var(--accent-strong); }
+.sim-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Classes des éléments SVG dessinés par les simulations */
+.sim .s-text { fill: var(--text); font-size: 13px; }
+.sim .s-small { fill: var(--text); font-size: 11px; }
+.sim .s-muted { fill: var(--sim-muted); font-size: 11px; }
+.sim .s-title { fill: var(--text); font-size: 13px; font-weight: 700; }
+.sim .s-box { fill: var(--bg-card); stroke: var(--sim-muted); stroke-width: 1.5; }
+.sim .s-zone { fill: var(--bg-hover); stroke: var(--sim-muted); stroke-width: 1; }
+/* s-ok : cadre épais, s-info : cadre fin — ils se distinguent sans la couleur */
+.sim .s-ok { fill: var(--sim-ok-bg); stroke: var(--sim-ok); stroke-width: 3.5; }
+.sim .s-err { fill: var(--sim-err-bg); stroke: var(--sim-err); stroke-width: 2; stroke-dasharray: 6 3; }
+.sim .s-warn { fill: var(--sim-warn-bg); stroke: var(--sim-warn); stroke-width: 2; stroke-dasharray: 2 3; }
+.sim .s-info { fill: var(--sim-info-bg); stroke: var(--sim-info); stroke-width: 1.5; }
+.sim .s-idle { fill: var(--bg-card); stroke: var(--sim-muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.sim .s-line { stroke: var(--sim-muted); stroke-width: 1.5; fill: none; }
+.sim .s-arrow { stroke: var(--text); stroke-width: 1.8; fill: none; }
+.sim .s-hl { stroke: var(--sim-info); stroke-width: 3; fill: none; }
+.sim .s-marker { fill: var(--text); }
+.sim circle.s-ok,
+.sim circle.s-warn,
+.sim circle.s-idle { stroke-width: 2; }
+
+.sim .clickable { cursor: pointer; }
+.sim .clickable:hover rect { stroke-width: 3; }
+.sim .clickable:focus { outline: none; }
+/* --accent-text garde au moins 3:1 sur le fond dans les deux thèmes, même pour
+   un accent pâle. Repli : contour du groupe s'il ne contient aucune forme. */
+.sim .clickable:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.sim .clickable:focus-visible:has(> rect, > circle, > ellipse, > path, > polygon) { outline: none; }
+.sim .clickable:focus-visible > :is(rect, circle, ellipse, path, polygon) { stroke: var(--accent-text); stroke-width: 4; }
+
+@media (max-width: 640px) {
+  /* Sous 560 px de large, le texte SVG tomberait sous ~9 px : on garde une
+     largeur lisible et on fait défiler le schéma horizontalement. */
+  .sim-body { padding: var(--space-1); overflow-x: auto; }
+  .sim-body > svg { min-width: 560px; }
+  .sim-controls input[type='range'] { width: 100px; }
+}
+
+@media print {
+  .sim-controls { display: none; }
+}
+
+/* Bouton d'option sélectionné (aria-pressed), ex. un scénario parmi plusieurs */
+.sim-btn[aria-pressed='true'] { background: var(--sim-info-bg); border-color: var(--sim-info); font-weight: 600; }
+.sim-btn.primary[aria-pressed='true'] { background: var(--accent-strong); color: #fff; }

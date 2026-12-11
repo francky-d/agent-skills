@@ -4,6 +4,11 @@ Diagrams are inline SVG embedded in `svg` (or `diagram`) blocks. The renderer
 (`shared/js/renderers/svg.js`) wraps your markup in a figure with a `<figcaption>`,
 and applies `aria-label` from the block's `label` field.
 
+If the reader should **play, step, tune or click** the diagram (because time or a
+setting is the lesson), use a `sim` block instead: see
+[`interactive-sims.md`](interactive-sims.md). That is the exception; a static
+SVG is the default.
+
 This file documents the **house style** for diagrams across courses.
 A flat, monochrome `currentColor` look reads as cheap. Colorful boxes
 keyed off CSS theme tokens read as polished — and they switch with light/dark
@@ -45,22 +50,23 @@ light mode, and they desync from the rest of the page.
 ## Anatomy of a "good" box
 
 ```svg
-<rect x="60" y="40" width="220" height="58" rx="10"
+<rect x="40" y="40" width="400" height="72" rx="12"
       fill="none" stroke="var(--accent)" stroke-width="2"/>
-<text x="170" y="65" text-anchor="middle"
-      fill="var(--accent)" font-weight="600">HTTP request</text>
-<text x="170" y="83" text-anchor="middle"
-      fill="currentColor" font-size="10" font-weight="400" opacity="0.7">JSON body</text>
+<text x="240" y="70" text-anchor="middle"
+      fill="currentColor" font-size="18" font-weight="700">HTTP request</text>
+<text x="240" y="96" text-anchor="middle"
+      fill="currentColor" font-size="16" opacity="0.75">JSON body</text>
 ```
 
 Things that make this box land:
-- `rx="10"` — soft corners. Never use `rx="0"`. `rx="6"` is the absolute
-  minimum; `rx="10"–"14"` is what feels modern.
+- `rx="10"`–`"14"` — soft corners. Never use `rx="0"`; `rx="6"` is the minimum.
 - `stroke-width="2"` — anything thinner reads as a wireframe.
-- Title and stroke share the same `var(--…)` color — the eye unifies them.
-- Subtitle is `currentColor` + `opacity="0.7"` + smaller font + lighter weight.
-- `fill="none"` on the rect — never solid-fill the box; let the page color
-  show through.
+- **Colour on the stroke, text in `currentColor`.** Coloured text fails contrast
+  (`--warning` on white is ~2:1); the box outline carries the hue.
+- Subtitle is `currentColor` + `opacity="0.75"` + lighter weight, still ≥ 16.
+- `fill="none"` on the rect — let the page show through. Exception: a box that
+  must mask a line behind it may use `fill="var(--bg-card)"` (the figure's own
+  background), never another colour.
 
 ## Anatomy of a "good" arrow
 
@@ -88,50 +94,40 @@ Define one marker at the top of the SVG, reuse it:
 
 ## Pattern: lifecycle / flow
 
-Five colored boxes in a row with arrows. The demo uses this pattern in
-`courses/example-course/content/01-snapshots.js` (working tree → staging → repository)
-and `courses/example-course/content/02-branching.js` (a branch diverging and merging back).
-
-Each step gets its own color. Avoid more than 5 colors in one row;
-beyond that, group related steps under one hue.
+Coloured boxes **stacked vertically** with arrows: the phone-first shape (a row
+of five boxes renders at ~5 px on a phone). Each step gets its own hue; beyond
+four or five hues, group related steps under one.
 
 ```svg
-<svg viewBox="0 0 620 240" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans" font-size="12">
+<svg viewBox="0 0 480 440" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans" font-size="16">
   <defs>
-    <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
     </marker>
   </defs>
 
-  <g font-weight="600">
-    <rect x="20"  y="40" width="130" height="58" rx="10" fill="none" stroke="var(--accent)"    stroke-width="2"/>
-    <text x="85"  y="66" text-anchor="middle" fill="var(--accent)">HTTP request</text>
-    <text x="85"  y="84" text-anchor="middle" fill="currentColor" font-size="10" font-weight="400" opacity="0.7">JSON body</text>
-
-    <rect x="170" y="40" width="130" height="58" rx="10" fill="none" stroke="var(--secondary)" stroke-width="2"/>
-    <text x="235" y="66" text-anchor="middle" fill="var(--secondary)">Bind</text>
-    <text x="235" y="84" text-anchor="middle" fill="currentColor" font-size="10" font-weight="400" opacity="0.7">→ struct</text>
-
-    <rect x="320" y="40" width="130" height="58" rx="10" fill="none" stroke="var(--warning)"   stroke-width="2"/>
-    <text x="385" y="66" text-anchor="middle" fill="var(--warning)">Validate</text>
-    <text x="385" y="84" text-anchor="middle" fill="currentColor" font-size="10" font-weight="400" opacity="0.7">tags checked</text>
-
-    <rect x="470" y="40" width="130" height="58" rx="10" fill="none" stroke="var(--success)"   stroke-width="2"/>
-    <text x="535" y="66" text-anchor="middle" fill="var(--success)">Handler</text>
-    <text x="535" y="84" text-anchor="middle" fill="currentColor" font-size="10" font-weight="400" opacity="0.7">DB / response</text>
+  <g fill="none" stroke-width="2">
+    <rect x="40" y="16"  width="400" height="72" rx="12" stroke="var(--accent)"/>
+    <rect x="40" y="128" width="400" height="72" rx="12" stroke="var(--secondary)"/>
+    <rect x="40" y="240" width="400" height="72" rx="12" stroke="var(--warning)"/>
+    <rect x="40" y="352" width="400" height="72" rx="12" stroke="var(--success)"/>
   </g>
-
-  <g fill="none" marker-end="url(#arrow-flow)">
-    <line x1="150" y1="69" x2="170" y2="69" stroke="var(--accent)"    stroke-width="1.8"/>
-    <line x1="300" y1="69" x2="320" y2="69" stroke="var(--secondary)" stroke-width="1.8"/>
-    <line x1="450" y1="69" x2="470" y2="69" stroke="var(--warning)"   stroke-width="1.8"/>
+  <g fill="currentColor" text-anchor="middle">
+    <text x="240" y="46"  font-size="18" font-weight="700">HTTP request</text>
+    <text x="240" y="72"  opacity="0.75">JSON body</text>
+    <text x="240" y="158" font-size="18" font-weight="700">Bind</text>
+    <text x="240" y="184" opacity="0.75">→ struct</text>
+    <text x="240" y="270" font-size="18" font-weight="700">Validate</text>
+    <text x="240" y="296" opacity="0.75">tags checked</text>
+    <text x="240" y="382" font-size="18" font-weight="700">Handler</text>
+    <text x="240" y="408" opacity="0.75">DB / response</text>
   </g>
-
-  <!-- Optional error branch — use --danger + dashed stroke -->
-  <line x1="385" y1="98" x2="385" y2="160"
-        stroke="var(--danger)" stroke-width="1.8" stroke-dasharray="5 3"
-        marker-end="url(#arrow-flow)" fill="none"/>
-  <text x="395" y="130" fill="var(--danger)" font-size="11" font-weight="600">if err != nil</text>
+  <g stroke="currentColor" stroke-width="2" marker-end="url(#arrow-flow)">
+    <line x1="240" y1="88"  x2="240" y2="124"/>
+    <line x1="240" y1="200" x2="240" y2="236"/>
+    <line x1="240" y1="312" x2="240" y2="348"/>
+  </g>
+  <!-- An error branch would use a --danger dashed stroke and its own box below. -->
 </svg>
 ```
 
@@ -145,12 +141,12 @@ side, **cool** hues for the "new" side. Same shape on both — it reads as
 - Right column: `var(--accent)` (the course's primary)
 - Terminal node ("JSON 201"): `var(--success)` on both sides
 
-A typical layout: 5 stacked boxes per side, vertical arrows in the column color.
+Stack the boxes vertically in each column, with arrows in the column color.
 
 ## Pattern: sequence diagram (swimlanes)
 
 Three actors (Client / Server / DB), vertical lifelines, horizontal messages.
-Reach for this in an auth or request-lifecycle chapter.
+Use it when the order of exchanges is the lesson.
 
 - Lane headers as small rounded rects, each with its own color.
 - Lifelines are `stroke-dasharray="3 4"` + `opacity="0.55"` of the lane color.
@@ -168,7 +164,7 @@ Reach for this in an auth or request-lifecycle chapter.
 
 ## Pattern: directory tree
 
-Handy when a chapter introduces a project's file/folder layout.
+Used in 01-go-essentials.js and 02-echo-foundations.js.
 
 - Wrap the whole tree in one rounded rect (`stroke="var(--accent)" opacity="0.45"`)
   to set off the figure.
@@ -180,7 +176,7 @@ Handy when a chapter introduces a project's file/folder layout.
 
 ## Pattern: onion / concentric layers
 
-A middleware onion is the classic use. Concentric ellipses,
+Used in 05-middleware.js for the middleware onion. Concentric ellipses,
 each in a different color, with the handler in the center as a solid colored circle.
 
 ```svg
@@ -197,7 +193,7 @@ inner = specific (`--success`). The eye reads outside-in.
 
 ## Pattern: roadmap / skill tree
 
-Used in every closing chapter — see `courses/example-course/content/99-where-to-go.js`. Three zones:
+Used in 99-where-to-go.js. Three zones:
 
 - **Completed** (left): green spine + filled `var(--success)` circles.
 - **Current** (middle): a ring + filled `var(--accent)` circle, larger radius
@@ -210,7 +206,7 @@ done, hollow + dashed = future.
 
 ## Pattern: entity relationship
 
-For a data-model chapter (tables, documents, relationships).
+Use this pattern when relationships between entities are the lesson.
 
 - Each entity = a rounded rect. Inside: a colored title row, a thin separator
   line, then field names in `JetBrains Mono`.
@@ -239,8 +235,16 @@ For a data-model chapter (tables, documents, relationships).
 
 - Set `viewBox` and let the SVG scale via CSS. **Don't** hardcode `width=`/`height=`
   on the `<svg>` root.
-- Common viewBox widths: `600`–`760` for full-width figures, `480`–`560` for
-  ones in a side-by-side. Heights vary; pad ~20px below the bottom-most label.
+- **Design for the phone first.** Measured in the course page, the figure's SVG is 318 px
+  wide on a 360 px phone and 348 px on a 390 px one, so the rendered font size is
+  `font-size × 318 / viewBoxWidth`. Keep it ≥ 10.5 px: viewBox width **480** with
+  every `font-size` **≥ 16** (10.6 px at 360, 11.6 px at 390), or width 520 with
+  fonts ≥ 18; titles 18–20. A 760-wide
+  figure with 12 px text renders at ~5 px on a phone: unreadable.
+- Prefer **tall** figures: stack what would be columns. Desktop caps the height at
+  `min(80vh, 900px)` (`shared/css/components/svg-frame.css`), so keep height ≤ ~1.8×
+  width; beyond that, split the idea into two `svg` blocks rather than cramming.
+  Pad ~20px below the bottom-most label.
 - Inside the viewBox you're free to use whatever coordinates make the math easy.
   100-pixel grid increments make box positioning trivial.
 
@@ -250,7 +254,7 @@ For a data-model chapter (tables, documents, relationships).
   but worth setting explicitly on the `<svg>` root).
 - Code-flavored labels (filenames, struct fields, CLI flags):
   `font-family="JetBrains Mono"`.
-- Sizes: title `12–14px`, subtitle `10–11px`, axis/header `13–15px`.
+- Sizes (viewBox 480 wide): title `18–20`, box title `17–18`, body and subtitle `16` minimum.
 
 ## Before/after checklist
 
@@ -274,20 +278,17 @@ When you finish a diagram:
 | Diagram looks washed out in light theme    | You're using `opacity="0.5"` on strokes — don't. Use a different token instead. |
 | Arrow head is the wrong color              | Marker uses `fill="currentColor"` — make sure the line itself is the color you want, not the marker. |
 | Arrows missing on second instance of marker| Two SVGs share the same marker `id`. Make ids unique per chapter. |
-| Text spills outside the box                | Wider rect or shorter label. Don't shrink font below 10px. |
+| Text spills outside the box                | Taller rect (wrap on two lines), shorter label, or split the figure. Never go below 16 in a 480-wide viewBox. |
 | Boxes feel "boxy"                          | Increase `rx` to 10–14 and `stroke-width` to 2.    |
 | Colors clash                               | You used 6+ different hues. Cut to 4. Group related steps under one color. |
 | Long captions wrap awkwardly               | The renderer caption wraps automatically — but keep it under ~120 chars. |
 
-## When in doubt
+## Bundled examples
 
-The bundled demo shows two of these patterns end-to-end — open them to see the
-markup in context:
+- `courses/example-course/content/01-snapshots.js` — lifecycle / flow
+- `courses/example-course/content/02-branching.js` — branching timeline
+- `courses/example-course/content/99-where-to-go.js` — roadmap
+- `courses/_template/content/01-sample-chapter.js` — static and animated diagrams
 
-- `courses/example-course/content/01-snapshots.js` — lifecycle / flow (a row of boxes)
-- `courses/example-course/content/02-branching.js` — branching flow
-- `courses/example-course/content/99-where-to-go.js` — roadmap / skill tree
-
-For the other patterns (side-by-side comparison, swimlane sequence, directory tree,
-onion layers, entity-relationship), the inline SVG samples earlier in this file are the
-reference — copy one and adapt the colors and labels to your chapter.
+Other patterns above are design recipes; they do not imply that a matching
+course or project is bundled.

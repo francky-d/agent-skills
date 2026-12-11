@@ -5,6 +5,18 @@
 
   --accent: #3b82f6;
   --accent-light: #60a5fa;
+  /* Accent for text and glyphs. Derived from --accent, which each course
+     overrides with its own colour (course.config.js theme.accent), so links and
+     active states follow the course hue instead of clashing with its diagrams.
+     45 % is the strongest mix at which all 16 themed courses still clear 4.5:1
+     in BOTH themes — a pale brand colour simply cannot carry text on white.
+     Declared again under [data-theme="light"] because the substitution uses the
+     --text of the element the property is declared on. */
+  --accent-text: color-mix(in srgb, var(--accent) 45%, var(--text));
+  /* Filled surfaces carrying white text. Darkened from the course accent so
+     white stays readable on it: at 50 % every themed course clears 4.5:1,
+     where the raw accent bottoms out at 2.1:1 (aws, filament). */
+  --accent-strong: color-mix(in srgb, var(--accent) 50%, #111827);
   --secondary: #22d3ee;
   --success: #10b981;
   --warning: #f59e0b;
@@ -39,6 +51,7 @@
 }
 
 [data-theme="light"] {
+  --accent-text: color-mix(in srgb, var(--accent) 45%, var(--text));
   --bg: #f8f9fa;
   --bg-sidebar: #ffffff;
   --bg-card: #ffffff;

@@ -5,7 +5,28 @@
   padding: var(--space-4);
   margin: var(--space-5) 0;
 }
-.diagram svg { width: 100%; height: auto; max-height: 460px; }
+/* Direct child only: the figure's own diagram. A descendant selector here also
+   caught the tiny SVGs the glossary injects into <figcaption>, blowing them up
+   to the full width of the figure. */
+/* Tall (portrait) diagrams are the readable shape on phones. Their scale is capped
+   by the renderer (max-width = 1.25 × viewBox width); the height cap below only
+   stops a figure from overflowing a short desktop screen. */
+.diagram > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-inline: auto;
+  /* Never below 600px of height, so a landscape phone keeps tall diagrams legible. */
+  max-height: min(max(80vh, 600px), 900px);
+  /* …but never below 0.75× the viewBox height (set by the renderer), so tall
+     diagrams keep 12 px text on short desktop windows. */
+  max-height: max(min(max(80vh, 600px), 900px), var(--diagram-min-h, 0px));
+}
+@media (max-width: 640px) {
+  /* Every pixel of width is font size on a phone: thin the frame. */
+  .diagram { padding: var(--space-2); }
+  .diagram > svg { max-height: none; }
+}
 .diagram-caption {
   font-size: 0.85rem;
   color: var(--text-muted);
